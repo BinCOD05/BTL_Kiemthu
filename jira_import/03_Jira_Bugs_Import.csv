@@ -1,0 +1,147 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Bug,[BUG-01] [Gia hạn] Cho phép độc giả gia hạn sách đang có người khác Đặt trước (Pending Reservation),"Mã lỗi: BUG-01 | Phát hiện từ Test Case: TC-46 | Vi phạm Yêu cầu: YC-22 (DT02-22)
+Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đảm bảo docgia01 đang mượn cuốn 'Clean Code' và docgia03 đang có Reservation trạng thái Pending cho 'Clean Code'.
+2. Đăng nhập docgia01 -> mở /circulation/my-books/.
+3. Nhấn nút Renew trên dòng cuốn 'Clean Code'.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống cho phép gia hạn thành công thêm 7 ngày, hiển thị thông báo xanh 'Book renewed successfully. New due date: ...' bất chấp đang có người xếp hàng đặt trước.
+
+Kết quả mong đợi & Căn cứ:
+Hệ thống phải từ chối gia hạn và thông báo sách đã có độc giả khác đặt trước. Căn cứ: YC-22 (Luật nghiệp vụ ưu tiên luân chuyển sách cho hàng đợi đặt trước).
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm CirculationService.renew_book() (circulation/services.py) không truy vấn kiểm tra bảng Reservation với điều kiện book=loan.copy.book, status='Pending'.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-01_Renew_Allowed_When_Reserved_By_Another_Reader.png",Highest,"DT02,BUG-01,YC-22,Severity_Critical"
+Bug,[BUG-02] [Gia hạn] Không kiểm tra giới hạn số lần gia hạn tối đa MAX_RENEWS = 2 (cho phép gia hạn vô hạn lần),"Mã lỗi: BUG-02 | Phát hiện từ Test Case: TC-45 | Vi phạm Yêu cầu: YC-21 (DT02-21)
+Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 -> mượn cuốn 'Agile Testing Condensed'.
+2. Mở /circulation/my-books/ -> nhấn nút Renew liên tiếp 3 lần (vượt mốc MAX_RENEWS = 2).
+
+Kết quả thực tế (Lượt L1):
+Cả 3 lần bấm Renew (và các lần thứ 4, 5...) đều thành công, cộng dồn ngày hẹn trả vô thời hạn.
+
+Kết quả mong đợi & Căn cứ:
+Chỉ cho phép gia hạn tối đa 2 lần; lần bấm thứ 3 phải bị từ chối với thông báo đạt giới hạn. Căn cứ: YC-21 & hằng số CirculationService.MAX_RENEWS = 2 đã khai báo trong mã nguồn.
+
+Nguyên nhân gốc trong mã nguồn:
+Model Loan chưa lưu trường renew_count và hàm renew_book() bỏ quên bước so sánh số lần đã gia hạn với hằng số MAX_RENEWS = 2.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-02_Renew_Exceeds_Max_Renews_Limit.png",High,"DT02,BUG-02,YC-21,Severity_High"
+Bug,[BUG-03] [Gia hạn & Tính phạt] Phiếu mượn đã Quá hạn (Overdue) bấm Renew được đổi thẳng về Active mà không bị tính phạt,"Mã lỗi: BUG-03 | Phát hiện từ Test Case: TC-47 | Vi phạm Yêu cầu: YC-23 (DT02-23)
+Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia02 (đang giữ phiếu mượn 'Designing Data-Intensive Applications' quá hạn 4 ngày, status='Overdue').
+2. Mở /circulation/my-books/ -> nhấn nút Renew.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống cộng thêm 7 ngày vào hạn cũ và gán lại loan.status = 'Active', xóa mất trạng thái Overdue của phiếu mà không tạo khoản phạt nào.
+
+Kết quả mong đợi & Căn cứ:
+Phải từ chối gia hạn đối với phiếu mượn đã quá hạn (status='Overdue' hoặc due_date < today) và yêu cầu trả sách nộp phạt. Căn cứ: YC-23.
+
+Nguyên nhân gốc trong mã nguồn:
+Dòng 134 circulation/services.py viết `if loan.status not in ['Active', 'Overdue']` cho phép cả phiếu Overdue đi qua, trong khi fine_amount chỉ được tính khi gọi return_book().
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-03_Overdue_Loan_Renewed_Without_Fine.png",Highest,"DT02,BUG-03,YC-23,Severity_Critical"
+Bug,[BUG-04] [Đặt trước] Cho phép độc giả tự Đặt trước (Reserve) chính cuốn sách mà bản thân đang mượn,"Mã lỗi: BUG-04 | Phát hiện từ Test Case: TC-52 | Vi phạm Yêu cầu: YC-24 (DT02-24)
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 (đang giữ bản sao duy nhất của cuốn 'Clean Code' nên available_copies = 0).
+2. Mở trang chi tiết cuốn 'Clean Code' -> nhấn nút 'Reserve this Book'.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống tạo bản ghi Reservation Pending thành công và báo 'Successfully reserved Clean Code...' cho chính người đang cầm cuốn sách đó.
+
+Kết quả mong đợi & Căn cứ:
+Phải chặn không cho người đang có phiếu mượn Active/Overdue trên đầu sách đó tự đặt trước lại. Căn cứ: YC-24.
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm CirculationService.reserve_book() chỉ kiểm tra trùng Reservation và available_copies mà không kiểm tra Loan đang mở của cùng user trên đầu sách đó.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-04_Borrower_Reserves_Own_Active_Book.png",Medium,"DT02,BUG-04,YC-24,Severity_Medium"
+Bug,"[BUG-05] [Trả sách & Hàng đợi] Khi trả sách đang có người Đặt trước, bản sao chuyển thẳng về Available thay vì giữ chỗ FIFO","Mã lỗi: BUG-05 | Phát hiện từ Test Case: TC-38 | Vi phạm Yêu cầu: YC-16 (DT02-16)
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Open (Deferred to v1.2)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. docgia01 đang mượn 'Clean Code', docgia03 đang có Reservation Pending.
+2. docgia01 bấm Return trả sách.
+3. Mở /books/ từ tài khoản docgia02 kiểm tra trạng thái cuốn 'Clean Code'.
+
+Kết quả thực tế (Lượt L1):
+Cuốn sách hiện Available (1) cho phép bất kỳ ai (docgia02) mượn tranh trước người đã đặt trước (docgia03), đồng thời gửi thông báo cho toàn bộ danh sách chờ cùng lúc.
+
+Kết quả mong đợi & Căn cứ:
+Nên chuyển bản sao sang trạng thái 'Reserved' gắn giữ chỗ cho người đầu tiên trong hàng đợi FIFO. Căn cứ: YC-16 & YC-24.
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm return_book() gán cứng copy.status = 'Available' và lặp qua toàn bộ pending_reservations thay vì lấy phần tử đầu tiên theo thời gian đặt.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-05_Returned_Book_Not_Held_For_Reservation.png",Low,"DT02,BUG-05,YC-16,Severity_Medium"
+Bug,[BUG-06] [Thống kê Dashboard] Thẻ 'Overdue Books' trên Staff Dashboard & Reader Dashboard hiển thị 0 dù có sách trạng thái Overdue,"Mã lỗi: BUG-06 | Phát hiện từ Test Case: TC-58 | Vi phạm Yêu cầu: YC-28 (DT02-28)
+Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. CSDL có phiếu mượn quá hạn 4 ngày của docgia02 với status='Overdue'.
+2. Đăng nhập thuthu -> mở /staff-dashboard/ quan sát thẻ đỏ 'Overdue Books'.
+
+Kết quả thực tế (Lượt L1):
+Thẻ 'Overdue Books' hiển thị giá trị 0, làm sai lệch số liệu giám sát sách quá hạn của Thủ thư.
+
+Kết quả mong đợi & Căn cứ:
+Phải đếm đầy đủ cả các phiếu có status='Overdue' lẫn các phiếu status='Active' có due_date < today (kết quả đúng = 1). Căn cứ: YC-28.
+
+Nguyên nhân gốc trong mã nguồn:
+users/views.py dòng 94 & 157 chỉ lọc `Loan.objects.filter(status='Active', due_date__lt=today)` nên bỏ sót toàn bộ bản ghi đã chuyển status sang 'Overdue'.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-06_Staff_Dashboard_Overdue_Count_Zero.png",High,"DT02,BUG-06,YC-28,Severity_High"
+Bug,"[BUG-07] [Quản lý Độc giả] Chức năng Edit Reader thiếu kiểm tra biên ở Server, cho phép lưu hạn mức mượn âm hoặc bằng 0","Mã lỗi: BUG-07 | Phát hiện từ Test Case: TC-57 | Vi phạm Yêu cầu: YC-27 (DT02-27)
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập thuthu -> vào /readers/ -> chọn Edit một độc giả.
+2. Gửi request POST với borrowing_limit = -5 (hoặc 0).
+
+Kết quả thực tế (Lượt L1):
+Server lưu trực tiếp giá trị -5 vào trường reader.borrowing_limit trong CSDL và báo 'Reader updated successfully!'
+
+Kết quả mong đợi & Căn cứ:
+Server phải kiểm tra số nguyên dương (borrowing_limit >= 1), từ chối lưu và trả về thông báo lỗi hợp lệ. Căn cứ: YC-27.
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm edit_reader() trong users/views.py dòng 247 gán thẳng `request.POST.get('borrowing_limit', 5)` mà không ép kiểu int và kiểm tra miền giá trị >= 1.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-07_Edit_Reader_Negative_Borrowing_Limit.png",Medium,"DT02,BUG-07,YC-27,Severity_Medium"
+Bug,[BUG-08] [Giao diện & Static JS] Vỡ thẻ phân trang Django trên /books/ và đặt sai đường dẫn tệp static/js/main.js gây lỗi 404,"Mã lỗi: BUG-08 | Phát hiện từ Test Case: TC-12 | Vi phạm Yêu cầu: YC-06 (DT02-6)
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 -> mở trang /books/ (khi có > 8 đầu sách).
+2. Cuộn xuống thanh phân trang cuối trang và mở DevTools Console khi bấm mượn sách.
+
+Kết quả thực tế (Lượt L1):
+Thanh phân trang hiện nguyên chuỗi code `{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add: '3' %}` kèm hai nút trang `1`; file `/static/js/main.js` báo lỗi 404 làm vỡ hàm `showToast()`.
+
+Kết quả mong đợi & Căn cứ:
+Thanh phân trang hiển thị đúng các nút số trang sạch sẽ; tệp `/static/js/main.js` tải thành công HTTP 200 để hiển thị Toast khi mượn sách. Căn cứ: YC-06 & YC-11.
+
+Nguyên nhân gốc trong mã nguồn:
+templates/books/book_list.html dòng 111-112 ngắt dòng bên trong thẻ `{% elif ... %}` và dư dấu cách sau `add:`; tệp `main.js` bị đặt nhầm trong `static/css/js/main.js` thay vì `static/js/main.js`.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-08_Books_Pagination_Raw_Template_Tag.png",High,"DT02,BUG-08,YC-06,Severity_Medium"

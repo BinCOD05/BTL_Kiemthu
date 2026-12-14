@@ -1,0 +1,51 @@
+{
+  "id": "b7c05d02-1401-4a9b-9f05-dt02nhom0501",
+  "version": "2.0",
+  "name": "DT02_OnlineLibrary_Nhom05",
+  "url": "http://127.0.0.1:8000",
+  "tests": [
+    {
+      "id": "tc-side-01",
+      "name": "KBA01_DangNhap_TimKiem_XemChiTietSach",
+      "commands": [
+        {"id": "c1", "command": "open", "target": "/login/", "targets": [], "value": ""},
+        {"id": "c2", "command": "setWindowSize", "target": "1440x900", "targets": [], "value": ""},
+        {"id": "c3", "command": "type", "target": "name=username", "targets": [], "value": "docgia01"},
+        {"id": "c4", "command": "type", "target": "id=password", "targets": [], "value": "DocGia@12345"},
+        {"id": "c5", "command": "click", "target": "css=button.btn-primary", "targets": [], "value": ""},
+        {"id": "c6", "command": "assertTitle", "target": "Reader Dashboard - Online Library", "targets": [], "value": ""},
+        {"id": "c7", "command": "open", "target": "/books/?q=ISTQB", "targets": [], "value": ""},
+        {"id": "c8", "command": "assertElementPresent", "target": "css=#booksContainer .card", "targets": [], "value": ""},
+        {"id": "c9", "command": "open", "target": "/circulation/my-books/", "targets": [], "value": ""},
+        {"id": "c10", "command": "assertText", "target": "css=h3", "targets": [], "value": "My Borrowed Books"},
+        {"id": "c11", "command": "open", "target": "/logout/", "targets": [], "value": ""}
+      ]
+    },
+    {
+      "id": "tc-side-02",
+      "name": "KBA02_ThuThu_KiemTraDashboard_QuanLyDocGia",
+      "commands": [
+        {"id": "d1", "command": "open", "target": "/login/", "targets": [], "value": ""},
+        {"id": "d2", "command": "type", "target": "name=username", "targets": [], "value": "thuthu"},
+        {"id": "d3", "command": "type", "target": "id=password", "targets": [], "value": "ThuThu@12345"},
+        {"id": "d4", "command": "click", "target": "css=button.btn-primary", "targets": [], "value": ""},
+        {"id": "d5", "command": "assertTitle", "target": "Staff Dashboard - Online Library", "targets": [], "value": ""},
+        {"id": "d6", "command": "open", "target": "/readers/", "targets": [], "value": ""},
+        {"id": "d7", "command": "assertElementPresent", "target": "css=table", "targets": [], "value": ""},
+        {"id": "d8", "command": "open", "target": "/logout/", "targets": [], "value": ""}
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "suite-dt02",
+      "name": "DT02_Regression_Smoke_Suite",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": ["tc-side-01", "tc-side-02"]
+    }
+  ],
+  "urls": ["http://127.0.0.1:8000"],
+  "plugins": []
+}

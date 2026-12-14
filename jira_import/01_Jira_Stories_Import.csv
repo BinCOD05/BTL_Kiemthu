@@ -1,0 +1,225 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,"[YC-01] Đăng ký tài khoản Độc giả mới với username và email duy nhất, mặc định gán vai Reader và hạn mức mượn 5 cuốn.","Mã yêu cầu: YC-01
+Cụm chức năng: 01. Xác thực & Phân quyền
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Đăng ký tài khoản Độc giả mới với username và email duy nhất, mặc định gán vai Reader và hạn mức mượn 5 cuốn.
+Luật nghiệp vụ / Ngưỡng đo: Username không trùng; mật khẩu >= 8 ký tự không thuần số.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-01,Chức_năng"
+Story,"[YC-02] Đăng nhập hệ thống và điều hướng đúng theo vai trò: Reader vào /dashboard/, Librarian và Admin vào /staff-dash","Mã yêu cầu: YC-02
+Cụm chức năng: 01. Xác thực & Phân quyền
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Đăng nhập hệ thống và điều hướng đúng theo vai trò: Reader vào /dashboard/, Librarian và Admin vào /staff-dashboard/.
+Luật nghiệp vụ / Ngưỡng đo: Sai thông tin đăng nhập báo lỗi 'Invalid username or password.'
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-02,Chức_năng"
+Story,[YC-03] Đăng xuất tài khoản xóa phiên làm việc hiện tại và chuyển hướng về trang /login/.,"Mã yêu cầu: YC-03
+Cụm chức năng: 01. Xác thực & Phân quyền
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Đăng xuất tài khoản xóa phiên làm việc hiện tại và chuyển hướng về trang /login/.
+Luật nghiệp vụ / Ngưỡng đo: Sau khi logout không truy cập lại được trang yêu cầu đăng nhập.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",Medium,"DT02,YC-03,Chức_năng"
+Story,"[YC-04] Phân quyền truy cập theo vai trò (RBAC): Độc giả (Reader) bị chặn truy cập các trang quản trị sách, độc giả và","Mã yêu cầu: YC-04
+Cụm chức năng: 01. Xác thực & Phân quyền
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Phân quyền truy cập theo vai trò (RBAC): Độc giả (Reader) bị chặn truy cập các trang quản trị sách, độc giả và báo cáo của Thủ thư.
+Luật nghiệp vụ / Ngưỡng đo: Decorator @role_required('Admin', 'Librarian') kiểm soát quyền.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-04,Luật_nghiệp_vụ"
+Story,"[YC-05] Độc giả xem hồ sơ cá nhân, cập nhật thông tin liên hệ và tải thẻ thư viện định dạng PDF.","Mã yêu cầu: YC-05
+Cụm chức năng: 01. Xác thực & Phân quyền
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Độc giả xem hồ sơ cá nhân, cập nhật thông tin liên hệ và tải thẻ thư viện định dạng PDF.
+Luật nghiệp vụ / Ngưỡng đo: File thẻ thư viện xuất đúng định dạng PDF A4.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",Low,"DT02,YC-05,Chức_năng"
+Story,[YC-06] Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân ,"Mã yêu cầu: YC-06
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân trang 8 đầu sách/trang.
+Luật nghiệp vụ / Ngưỡng đo: Thanh phân trang hiển thị đúng số trang, Previous/Next không lỗi HTML/template.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-06,Chức_năng"
+Story,"[YC-07] Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.","Mã yêu cầu: YC-07
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.
+Luật nghiệp vụ / Ngưỡng đo: Không phân biệt hoa thường; không khớp hiển thị thông báo rỗng rõ ràng.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-07,Chức_năng"
+Story,"[YC-08] Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.","Mã yêu cầu: YC-08
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.
+Luật nghiệp vụ / Ngưỡng đo: Kết hợp đồng thời từ khóa tìm kiếm, thể loại và thứ tự sắp xếp.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-08,Chức_năng"
+Story,"[YC-09] Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và ","Mã yêu cầu: YC-09
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và danh sách đánh giá.
+Luật nghiệp vụ / Ngưỡng đo: Hiển thị nút Borrow khi available_copies > 0; hiển thị nút Reserve khi available_copies = 0.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-09,Chức_năng"
+Story,"[YC-10] Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.","Mã yêu cầu: YC-10
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.
+Luật nghiệp vụ / Ngưỡng đo: Điểm sao hợp lệ là số nguyên [1..5]; mỗi độc giả tối đa 1 đánh giá/đầu sách.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-10,Luật_nghiệp_vụ"
+Story,"[YC-11] Độc giả mượn bản sao sách đang ở trạng thái Available, hệ thống tạo phiếu Loan Active với hạn trả 14 ngày.","Mã yêu cầu: YC-11
+Cụm chức năng: 03. Mượn sách & Hạn mức
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Độc giả mượn bản sao sách đang ở trạng thái Available, hệ thống tạo phiếu Loan Active với hạn trả 14 ngày.
+Luật nghiệp vụ / Ngưỡng đo: Bản sao chuyển sang Issued; available_copies của đầu sách giảm đi 1.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-11,Chức_năng"
+Story,"[YC-12] Từ chối cho mượn đối với bản sao không ở trạng thái Available (Issued, Reserved, Lost, Damaged).","Mã yêu cầu: YC-12
+Cụm chức năng: 03. Mượn sách & Hạn mức
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Từ chối cho mượn đối với bản sao không ở trạng thái Available (Issued, Reserved, Lost, Damaged).
+Luật nghiệp vụ / Ngưỡng đo: Ném ngoại lệ ValidationError và giữ nguyên tồn kho.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-12,Luật_nghiệp_vụ"
+Story,[YC-13] Kiểm soát hạn mức mượn tối đa theo từng độc giả (borrowing_limit): chặn mượn mới khi tổng số phiếu Active + Ov,"Mã yêu cầu: YC-13
+Cụm chức năng: 03. Mượn sách & Hạn mức
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Kiểm soát hạn mức mượn tối đa theo từng độc giả (borrowing_limit): chặn mượn mới khi tổng số phiếu Active + Overdue đạt hạn mức.
+Luật nghiệp vụ / Ngưỡng đo: Cho phép mượn khi active_loans < borrowing_limit; từ chối khi active_loans >= borrowing_limit.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-13,Luật_nghiệp_vụ"
+Story,[YC-14] Chặn mượn sách mới khi độc giả đang có khoản tiền phạt chưa thanh toán (total_fines > 0).,"Mã yêu cầu: YC-14
+Cụm chức năng: 03. Mượn sách & Hạn mức
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Chặn mượn sách mới khi độc giả đang có khoản tiền phạt chưa thanh toán (total_fines > 0).
+Luật nghiệp vụ / Ngưỡng đo: Hiển thị thông báo yêu cầu thanh toán hết tiền phạt trước khi mượn.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-14,Luật_nghiệp_vụ"
+Story,[YC-15] Tạo thông báo hệ thống (Notification) và hiển thị danh sách phiếu mượn tại trang /circulation/my-books/.,"Mã yêu cầu: YC-15
+Cụm chức năng: 03. Mượn sách & Hạn mức
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Tạo thông báo hệ thống (Notification) và hiển thị danh sách phiếu mượn tại trang /circulation/my-books/.
+Luật nghiệp vụ / Ngưỡng đo: Sắp xếp theo ngày mượn mới nhất kèm trạng thái Active/Overdue/Returned.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",Medium,"DT02,YC-15,Chức_năng"
+Story,"[YC-16] Trả sách trước hoặc đúng ngày hết hạn (return_date <= due_date): cập nhật phiếu sang Returned, không phát sinh","Mã yêu cầu: YC-16
+Cụm chức năng: 04. Trả sách & Tính phạt quá hạn
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Trả sách trước hoặc đúng ngày hết hạn (return_date <= due_date): cập nhật phiếu sang Returned, không phát sinh tiền phạt.
+Luật nghiệp vụ / Ngưỡng đo: Bản sao trở lại Available (nếu không có đặt trước); available_copies tăng 1.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Nhất Duy (A48746)",High,"DT02,YC-16,Chức_năng"
+Story,[YC-17] Trả sách quá hạn (return_date > due_date): tự động tính tiền phạt = số ngày quá hạn × 5.00/ngày và tạo bản ghi,"Mã yêu cầu: YC-17
+Cụm chức năng: 04. Trả sách & Tính phạt quá hạn
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Trả sách quá hạn (return_date > due_date): tự động tính tiền phạt = số ngày quá hạn × 5.00/ngày và tạo bản ghi Fine trạng thái Unpaid.
+Luật nghiệp vụ / Ngưỡng đo: Cộng dồn số tiền phạt vào user.total_fines của độc giả.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Nguyễn Nhất Duy (A48746)",High,"DT02,YC-17,Luật_nghiệp_vụ"
+Story,[YC-18] Ngăn chặn thao tác trả lại một phiếu mượn đã ở trạng thái Returned.,"Mã yêu cầu: YC-18
+Cụm chức năng: 04. Trả sách & Tính phạt quá hạn
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Ngăn chặn thao tác trả lại một phiếu mượn đã ở trạng thái Returned.
+Luật nghiệp vụ / Ngưỡng đo: Báo lỗi 'This book is already returned.' và không sinh bản ghi phạt trùng.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Nhất Duy (A48746)",Medium,"DT02,YC-18,Luật_nghiệp_vụ"
+Story,[YC-19] Độc giả tra cứu lịch sử tiền phạt (/fines/) và thực hiện thanh toán khoản phạt (/circulation/pay-fine/<id>/).,"Mã yêu cầu: YC-19
+Cụm chức năng: 04. Trả sách & Tính phạt quá hạn
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Độc giả tra cứu lịch sử tiền phạt (/fines/) và thực hiện thanh toán khoản phạt (/circulation/pay-fine/<id>/).
+Luật nghiệp vụ / Ngưỡng đo: Sau khi thanh toán: Fine chuyển sang Paid, user.total_fines giảm tương ứng (không âm) và độc giả mượn sách lại được.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Nhất Duy (A48746)",High,"DT02,YC-19,Chức_năng"
+Story,[YC-20] Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.,"Mã yêu cầu: YC-20
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.
+Luật nghiệp vụ / Ngưỡng đo: Gửi thông báo xác nhận ngày hẹn trả mới cho độc giả.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-20,Chức_năng"
+Story,[YC-21] Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.,"Mã yêu cầu: YC-21
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.
+Luật nghiệp vụ / Ngưỡng đo: Gia hạn lần 1 và lần 2 hợp lệ; từ chối từ lần gia hạn thứ 3 trở đi.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-21,Luật_nghiệp_vụ"
+Story,[YC-22] Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.,"Mã yêu cầu: YC-22
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.
+Luật nghiệp vụ / Ngưỡng đo: Ưu tiên luân chuyển sách cho người đang chờ trong danh sách Reservation.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-22,Luật_nghiệp_vụ"
+Story,[YC-23] Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh ,"Mã yêu cầu: YC-23
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh toán.
+Luật nghiệp vụ / Ngưỡng đo: Bắt buộc trả sách và xử lý tiền phạt quá hạn, không cho gia hạn để xóa trạng thái quá hạn.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-23,Luật_nghiệp_vụ"
+Story,"[YC-24] Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.","Mã yêu cầu: YC-24
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.
+Luật nghiệp vụ / Ngưỡng đo: Chặn đặt trước khi sách còn bản sao Available, chặn đặt trùng Pending, và chặn người đang mượn cuốn sách đó tự đặt trước lại.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-24,Luật_nghiệp_vụ"
+Story,[YC-25] Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được tr,"Mã yêu cầu: YC-25
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được trả về.
+Luật nghiệp vụ / Ngưỡng đo: Trạng thái Reservation chuyển từ Pending sang Cancelled.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Lê Xuân Ninh (A45988)",Medium,"DT02,YC-25,Chức_năng"
+Story,"[YC-26] Thủ thư/Admin thêm, sửa, xóa đầu sách, tác giả, thể loại, nhà xuất bản và tự động đồng bộ số lượng bản sao vật","Mã yêu cầu: YC-26
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Thủ thư/Admin thêm, sửa, xóa đầu sách, tác giả, thể loại, nhà xuất bản và tự động đồng bộ số lượng bản sao vật lý.
+Luật nghiệp vụ / Ngưỡng đo: Mã ISBN không trùng; tạo/xóa BookCopy đồng bộ với total_copies.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Nhất Duy (A48746)",Medium,"DT02,YC-26,Chức_năng"
+Story,[YC-27] Thủ thư quản lý hồ sơ độc giả (/readers/) và cập nhật hạn mức mượn (borrowing_limit phải là số nguyên dương >=,"Mã yêu cầu: YC-27
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Thủ thư quản lý hồ sơ độc giả (/readers/) và cập nhật hạn mức mượn (borrowing_limit phải là số nguyên dương >= 1).
+Luật nghiệp vụ / Ngưỡng đo: Từ chối giá trị borrowing_limit <= 0 hoặc không phải số nguyên.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Nguyễn Nhất Duy (A48746)",High,"DT02,YC-27,Luật_nghiệp_vụ"
+Story,"[YC-28] Staff Dashboard & Reader Dashboard thống kê chính xác tổng sách, bản sao sẵn có, tổng tiền phạt treo và tổng s","Mã yêu cầu: YC-28
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Staff Dashboard & Reader Dashboard thống kê chính xác tổng sách, bản sao sẵn có, tổng tiền phạt treo và tổng số sách quá hạn (bao gồm cả trạng thái Overdue và Active quá hạn).
+Luật nghiệp vụ / Ngưỡng đo: Số liệu thẻ Overdue Books khớp 100% với số phiếu quá hạn thực tế trong CSDL; xuất được 3 báo cáo Excel (.xlsx).
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-28,Luật_nghiệp_vụ"
+Story,[YC-29] Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử ,"Mã yêu cầu: YC-29
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử nghiệm tiêu chuẩn trên mạng nội bộ.
+Luật nghiệp vụ / Ngưỡng đo: Thời gian phản hồi đo trung vị qua 10 lần tải liên tiếp < 1500ms.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-29,Phi_chức_năng"
+Story,[YC-30] Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.,"Mã yêu cầu: YC-30
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.
+Luật nghiệp vụ / Ngưỡng đo: Mã phản hồi HTTP 200, Content-Type application/json, độ trễ < 500ms.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-30,Phi_chức_năng"
+Story,[YC-31] An toàn bảo mật phiên & biểu mẫu: 100% endpoint thay đổi dữ liệu (POST borrow/return/renew/reserve/pay-fine) b,"Mã yêu cầu: YC-31
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: An toàn bảo mật phiên & biểu mẫu: 100% endpoint thay đổi dữ liệu (POST borrow/return/renew/reserve/pay-fine) bắt buộc xác thực CSRF token và chống truy cập trái phép.
+Luật nghiệp vụ / Ngưỡng đo: Request POST không có CSRF token hoặc chưa đăng nhập bị từ chối (HTTP 403 / Redirect 302).
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-31,Phi_chức_năng"
+Story,[YC-32] Tính toàn vẹn giao dịch (Atomicity) và độ ổn định kiểm thử tự động: các thao tác mượn/trả dùng @transaction.at,"Mã yêu cầu: YC-32
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: Tính toàn vẹn giao dịch (Atomicity) và độ ổn định kiểm thử tự động: các thao tác mượn/trả dùng @transaction.atomic; bộ 20 kịch bản Selenium POM chạy ổn định 100% qua các lượt hồi quy.
+Luật nghiệp vụ / Ngưỡng đo: Không phát sinh bản ghi mồ côi khi lỗi; tỷ lệ pass hồi quy L2 đạt >= 95%.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Nguyễn Quang Bình (A48437)",High,"DT02,YC-32,Phi_chức_năng"

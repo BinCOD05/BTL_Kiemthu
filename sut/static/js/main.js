@@ -99,8 +99,8 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Convert Django messages into toasts (if any)
-    const djangoMessages = document.querySelectorAll('.alert');
+    // Convert dismissible Django flash messages into toasts without hiding static status alerts
+    const djangoMessages = document.querySelectorAll('.alert.alert-dismissible');
     djangoMessages.forEach(msg => {
         let type = 'success';
         if (msg.classList.contains('alert-error') || msg.classList.contains('alert-danger')) {
@@ -109,6 +109,5 @@ document.addEventListener('DOMContentLoaded', function() {
             type = 'warning';
         }
         showToast(msg.innerText.trim(), type);
-        msg.style.display = 'none'; // Hide original alert
     });
 });
