@@ -1,0 +1,43 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,[YC-20] Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.,"Mã yêu cầu: YC-20
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.
+Luật nghiệp vụ / Ngưỡng đo: Gửi thông báo xác nhận ngày hẹn trả mới cho độc giả.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-20,Chức_năng"
+Story,[YC-21] Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.,"Mã yêu cầu: YC-21
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.
+Luật nghiệp vụ / Ngưỡng đo: Gia hạn lần 1 và lần 2 hợp lệ; từ chối từ lần gia hạn thứ 3 trở đi.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-21,Luật_nghiệp_vụ"
+Story,[YC-22] Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.,"Mã yêu cầu: YC-22
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.
+Luật nghiệp vụ / Ngưỡng đo: Ưu tiên luân chuyển sách cho người đang chờ trong danh sách Reservation.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-22,Luật_nghiệp_vụ"
+Story,[YC-23] Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh ,"Mã yêu cầu: YC-23
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh toán.
+Luật nghiệp vụ / Ngưỡng đo: Bắt buộc trả sách và xử lý tiền phạt quá hạn, không cho gia hạn để xóa trạng thái quá hạn.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-23,Luật_nghiệp_vụ"
+Story,"[YC-24] Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.","Mã yêu cầu: YC-24
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.
+Luật nghiệp vụ / Ngưỡng đo: Chặn đặt trước khi sách còn bản sao Available, chặn đặt trùng Pending, và chặn người đang mượn cuốn sách đó tự đặt trước lại.
+Mức tin cậy: Suy ra từ hành vi
+Phụ trách: Lê Xuân Ninh (A45988)",High,"DT02,YC-24,Luật_nghiệp_vụ"
+Story,[YC-25] Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được tr,"Mã yêu cầu: YC-25
+Cụm chức năng: 05. Gia hạn & Đặt trước
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được trả về.
+Luật nghiệp vụ / Ngưỡng đo: Trạng thái Reservation chuyển từ Pending sang Cancelled.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Lê Xuân Ninh (A45988)",Medium,"DT02,YC-25,Chức_năng"

@@ -1,0 +1,74 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Bug,[BUG-01] [Gia hạn] Cho phép độc giả gia hạn sách đang có người khác Đặt trước (Pending Reservation),"Mã lỗi: BUG-01 | Phát hiện từ Test Case: TC-46 | Vi phạm Yêu cầu: YC-22
+Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đảm bảo docgia01 đang mượn cuốn 'Clean Code' và docgia03 đang có Reservation trạng thái Pending cho 'Clean Code'.
+2. Đăng nhập docgia01 -> mở /circulation/my-books/.
+3. Nhấn nút Renew trên dòng cuốn 'Clean Code'.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống cho phép gia hạn thành công thêm 7 ngày, hiển thị thông báo xanh 'Book renewed successfully. New due date: ...' bất chấp đang có người xếp hàng đặt trước.
+
+Kết quả mong đợi & Căn cứ:
+Hệ thống phải từ chối gia hạn và thông báo sách đã có độc giả khác đặt trước. Căn cứ: YC-22 (Luật nghiệp vụ ưu tiên luân chuyển sách cho hàng đợi đặt trước).
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm CirculationService.renew_book() (circulation/services.py) không truy vấn kiểm tra bảng Reservation với điều kiện book=loan.copy.book, status='Pending'.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-01_Renew_Allowed_When_Reserved_By_Another_Reader.png",Highest,"DT02,BUG-01,YC-22,Severity_Critical"
+Bug,[BUG-02] [Gia hạn] Không kiểm tra giới hạn số lần gia hạn tối đa MAX_RENEWS = 2 (cho phép gia hạn vô hạn lần),"Mã lỗi: BUG-02 | Phát hiện từ Test Case: TC-45 | Vi phạm Yêu cầu: YC-21
+Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 -> mượn cuốn 'Agile Testing Condensed'.
+2. Mở /circulation/my-books/ -> nhấn nút Renew liên tiếp 3 lần (vượt mốc MAX_RENEWS = 2).
+
+Kết quả thực tế (Lượt L1):
+Cả 3 lần bấm Renew (và các lần thứ 4, 5...) đều thành công, cộng dồn ngày hẹn trả vô thời hạn.
+
+Kết quả mong đợi & Căn cứ:
+Chỉ cho phép gia hạn tối đa 2 lần; lần bấm thứ 3 phải bị từ chối với thông báo đạt giới hạn. Căn cứ: YC-21 & hằng số CirculationService.MAX_RENEWS = 2 đã khai báo trong mã nguồn.
+
+Nguyên nhân gốc trong mã nguồn:
+Model Loan chưa lưu trường renew_count và hàm renew_book() bỏ quên bước so sánh số lần đã gia hạn với hằng số MAX_RENEWS = 2.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-02_Renew_Exceeds_Max_Renews_Limit.png",High,"DT02,BUG-02,YC-21,Severity_High"
+Bug,[BUG-03] [Gia hạn & Tính phạt] Phiếu mượn đã Quá hạn (Overdue) bấm Renew được đổi thẳng về Active mà không bị tính phạt,"Mã lỗi: BUG-03 | Phát hiện từ Test Case: TC-47 | Vi phạm Yêu cầu: YC-23
+Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia02 (đang giữ phiếu mượn 'Designing Data-Intensive Applications' quá hạn 4 ngày, status='Overdue').
+2. Mở /circulation/my-books/ -> nhấn nút Renew.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống cộng thêm 7 ngày vào hạn cũ và gán lại loan.status = 'Active', xóa mất trạng thái Overdue của phiếu mà không tạo khoản phạt nào.
+
+Kết quả mong đợi & Căn cứ:
+Phải từ chối gia hạn đối với phiếu mượn đã quá hạn (status='Overdue' hoặc due_date < today) và yêu cầu trả sách nộp phạt. Căn cứ: YC-23.
+
+Nguyên nhân gốc trong mã nguồn:
+Dòng 134 circulation/services.py viết `if loan.status not in ['Active', 'Overdue']` cho phép cả phiếu Overdue đi qua, trong khi fine_amount chỉ được tính khi gọi return_book().
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-03_Overdue_Loan_Renewed_Without_Fine.png",Highest,"DT02,BUG-03,YC-23,Severity_Critical"
+Bug,[BUG-04] [Đặt trước] Cho phép độc giả tự Đặt trước (Reserve) chính cuốn sách mà bản thân đang mượn,"Mã lỗi: BUG-04 | Phát hiện từ Test Case: TC-52 | Vi phạm Yêu cầu: YC-24
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 (đang giữ bản sao duy nhất của cuốn 'Clean Code' nên available_copies = 0).
+2. Mở trang chi tiết cuốn 'Clean Code' -> nhấn nút 'Reserve this Book'.
+
+Kết quả thực tế (Lượt L1):
+Hệ thống tạo bản ghi Reservation Pending thành công và báo 'Successfully reserved Clean Code...' cho chính người đang cầm cuốn sách đó.
+
+Kết quả mong đợi & Căn cứ:
+Phải chặn không cho người đang có phiếu mượn Active/Overdue trên đầu sách đó tự đặt trước lại. Căn cứ: YC-24.
+
+Nguyên nhân gốc trong mã nguồn:
+Hàm CirculationService.reserve_book() chỉ kiểm tra trùng Reservation và available_copies mà không kiểm tra Loan đang mở của cùng user trên đầu sách đó.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-04_Borrower_Reserves_Own_Active_Book.png",Medium,"DT02,BUG-04,YC-24,Severity_Medium"

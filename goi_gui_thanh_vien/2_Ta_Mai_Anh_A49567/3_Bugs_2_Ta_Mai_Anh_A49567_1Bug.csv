@@ -1,0 +1,19 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Bug,[BUG-06] [Thống kê Dashboard] Thẻ 'Overdue Books' trên Staff Dashboard & Reader Dashboard hiển thị 0 dù có sách trạng thái Overdue,"Mã lỗi: BUG-06 | Phát hiện từ Test Case: TC-58 | Vi phạm Yêu cầu: YC-28
+Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. CSDL có phiếu mượn quá hạn 4 ngày của docgia02 với status='Overdue'.
+2. Đăng nhập thuthu -> mở /staff-dashboard/ quan sát thẻ đỏ 'Overdue Books'.
+
+Kết quả thực tế (Lượt L1):
+Thẻ 'Overdue Books' hiển thị giá trị 0, làm sai lệch số liệu giám sát sách quá hạn của Thủ thư.
+
+Kết quả mong đợi & Căn cứ:
+Phải đếm đầy đủ cả các phiếu có status='Overdue' lẫn các phiếu status='Active' có due_date < today (kết quả đúng = 1). Căn cứ: YC-28.
+
+Nguyên nhân gốc trong mã nguồn:
+users/views.py dòng 94 & 157 chỉ lọc `Loan.objects.filter(status='Active', due_date__lt=today)` nên bỏ sót toàn bộ bản ghi đã chuyển status sang 'Overdue'.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-06_Staff_Dashboard_Overdue_Count_Zero.png",High,"DT02,BUG-06,YC-28,Severity_High"

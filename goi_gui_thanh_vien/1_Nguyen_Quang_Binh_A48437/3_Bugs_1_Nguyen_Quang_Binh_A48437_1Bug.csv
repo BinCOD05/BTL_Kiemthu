@@ -1,0 +1,19 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Bug,[BUG-08] [Giao diện & Static JS] Vỡ thẻ phân trang Django trên /books/ và đặt sai đường dẫn tệp static/js/main.js gây lỗi 404,"Mã lỗi: BUG-08 | Phát hiện từ Test Case: TC-12 | Vi phạm Yêu cầu: YC-06
+Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
+Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
+
+Các bước tái hiện:
+1. Đăng nhập docgia01 -> mở trang /books/ (khi có > 8 đầu sách).
+2. Cuộn xuống thanh phân trang cuối trang và mở DevTools Console khi bấm mượn sách.
+
+Kết quả thực tế (Lượt L1):
+Thanh phân trang hiện nguyên chuỗi code `{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add: '3' %}` kèm hai nút trang `1`; file `/static/js/main.js` báo lỗi 404 làm vỡ hàm `showToast()`.
+
+Kết quả mong đợi & Căn cứ:
+Thanh phân trang hiển thị đúng các nút số trang sạch sẽ; tệp `/static/js/main.js` tải thành công HTTP 200 để hiển thị Toast khi mượn sách. Căn cứ: YC-06 & YC-11.
+
+Nguyên nhân gốc trong mã nguồn:
+templates/books/book_list.html dòng 111-112 ngắt dòng bên trong thẻ `{% elif ... %}` và dư dấu cách sau `add:`; tệp `main.js` bị đặt nhầm trong `static/css/js/main.js` thay vì `static/js/main.js`.
+
+Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-08_Books_Pagination_Raw_Template_Tag.png",High,"DT02,BUG-08,YC-06,Severity_Medium"

@@ -7,4 +7,3 @@ sut/.env
 sut/db.sqlite3
 sut/db_baseline_seed.sqlite3
 sut/media/
-goi_gui_thanh_vien/

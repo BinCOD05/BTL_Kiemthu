@@ -1,0 +1,57 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,[YC-06] Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân ,"Mã yêu cầu: YC-06
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân trang 8 đầu sách/trang.
+Luật nghiệp vụ / Ngưỡng đo: Thanh phân trang hiển thị đúng số trang, Previous/Next không lỗi HTML/template.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-06,Chức_năng"
+Story,"[YC-07] Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.","Mã yêu cầu: YC-07
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.
+Luật nghiệp vụ / Ngưỡng đo: Không phân biệt hoa thường; không khớp hiển thị thông báo rỗng rõ ràng.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-07,Chức_năng"
+Story,"[YC-08] Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.","Mã yêu cầu: YC-08
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.
+Luật nghiệp vụ / Ngưỡng đo: Kết hợp đồng thời từ khóa tìm kiếm, thể loại và thứ tự sắp xếp.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-08,Chức_năng"
+Story,"[YC-09] Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và ","Mã yêu cầu: YC-09
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Chức năng
+Phát biểu chi tiết: Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và danh sách đánh giá.
+Luật nghiệp vụ / Ngưỡng đo: Hiển thị nút Borrow khi available_copies > 0; hiển thị nút Reserve khi available_copies = 0.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-09,Chức_năng"
+Story,"[YC-10] Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.","Mã yêu cầu: YC-10
+Cụm chức năng: 02. Danh mục & Tìm kiếm sách
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.
+Luật nghiệp vụ / Ngưỡng đo: Điểm sao hợp lệ là số nguyên [1..5]; mỗi độc giả tối đa 1 đánh giá/đầu sách.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-10,Luật_nghiệp_vụ"
+Story,"[YC-28] Staff Dashboard & Reader Dashboard thống kê chính xác tổng sách, bản sao sẵn có, tổng tiền phạt treo và tổng s","Mã yêu cầu: YC-28
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Luật nghiệp vụ
+Phát biểu chi tiết: Staff Dashboard & Reader Dashboard thống kê chính xác tổng sách, bản sao sẵn có, tổng tiền phạt treo và tổng số sách quá hạn (bao gồm cả trạng thái Overdue và Active quá hạn).
+Luật nghiệp vụ / Ngưỡng đo: Số liệu thẻ Overdue Books khớp 100% với số phiếu quá hạn thực tế trong CSDL; xuất được 3 báo cáo Excel (.xlsx).
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",High,"DT02,YC-28,Luật_nghiệp_vụ"
+Story,[YC-29] Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử ,"Mã yêu cầu: YC-29
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử nghiệm tiêu chuẩn trên mạng nội bộ.
+Luật nghiệp vụ / Ngưỡng đo: Thời gian phản hồi đo trung vị qua 10 lần tải liên tiếp < 1500ms.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-29,Phi_chức_năng"
+Story,[YC-30] Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.,"Mã yêu cầu: YC-30
+Cụm chức năng: 06. Quản trị Thủ thư & Phi chức năng
+Loại yêu cầu: Phi chức năng
+Phát biểu chi tiết: Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.
+Luật nghiệp vụ / Ngưỡng đo: Mã phản hồi HTTP 200, Content-Type application/json, độ trễ < 500ms.
+Mức tin cậy: Đã kiểm chứng
+Phụ trách: Tạ Mai Anh (A49567)",Medium,"DT02,YC-30,Phi_chức_năng"
