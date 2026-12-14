@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+sut/.env
+sut/db.sqlite3
+sut/db_baseline_seed.sqlite3
+sut/media/
