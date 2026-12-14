@@ -22,6 +22,7 @@ class Loan(models.Model):
         default='Active'
     )
     fine_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    renew_count = models.PositiveSmallIntegerField(default=0)
 
     def __str__(self):
         return f"{self.user} - {self.copy}"

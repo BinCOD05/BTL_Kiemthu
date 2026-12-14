@@ -131,20 +131,30 @@ class CirculationService:
     @staticmethod
     @transaction.atomic
     def renew_book(loan):
-        if loan.status not in ['Active', 'Overdue']:
-            raise ValidationError("Only active or overdue loans can be renewed.")
+        if loan.status != 'Active':
+            raise ValidationError("Only active, non-overdue loans can be renewed.")
 
-        if loan.fine_amount and loan.fine_amount > 0:
-            raise ValidationError("Please clear the fine before renewing.")
+        if loan.due_date < date.today():
+            raise ValidationError("Overdue loans cannot be renewed. Please return the book and clear fines.")
+
+        if (loan.fine_amount and loan.fine_amount > 0) or loan.user.total_fines > 0:
+            raise ValidationError("Please clear outstanding fines before renewing.")
+
+        if loan.renew_count >= CirculationService.MAX_RENEWS:
+            raise ValidationError(f"Maximum renewal limit ({CirculationService.MAX_RENEWS}) reached.")
+
+        if Reservation.objects.filter(book=loan.copy.book, status='Pending').exists():
+            raise ValidationError("Cannot renew because another reader has reserved this book.")
 
         loan.due_date = loan.due_date + timedelta(days=CirculationService.MAX_RENEW_DAYS)
+        loan.renew_count += 1
         loan.status = 'Active'
         loan.save()
 
         create_notification(
             user=loan.user,
             title='Book Renewed',
-            message=f'Your book "{loan.copy.book.title}" was renewed. New due date: {loan.due_date}.',
+            message=f'Your book "{loan.copy.book.title}" was renewed ({loan.renew_count}/{CirculationService.MAX_RENEWS}). New due date: {loan.due_date}.',
             notification_type='general',
             link='/circulation/my-books/',
             send_email=False
@@ -158,6 +168,9 @@ class CirculationService:
         existing = Reservation.objects.filter(user=user, book=book, status='Pending').exists()
         if existing:
             raise ValidationError("You already have a pending reservation for this book.")
+
+        if Loan.objects.filter(user=user, copy__book=book, status__in=['Active', 'Overdue']).exists():
+            raise ValidationError("You are currently borrowing this book and cannot reserve it.")
 
         available = book.copies.filter(status='Available').exists()
         if available:

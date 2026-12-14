@@ -91,8 +91,8 @@ def logout_view(request):
 @role_required('Reader')
 def reader_dashboard(request):
     user = request.user
-    active_loans = Loan.objects.filter(user=user, status='Active').select_related('copy__book')
-    overdue_loans = active_loans.filter(due_date__lt=timezone.now().date())
+    active_loans = Loan.objects.filter(user=user, status__in=['Active', 'Overdue']).select_related('copy__book')
+    overdue_loans = active_loans.filter(Q(status='Overdue') | Q(due_date__lt=timezone.now().date()))
     reservations = Reservation.objects.filter(user=user, status='Pending').select_related('book')
 
 
@@ -154,7 +154,7 @@ def staff_dashboard(request):
     total_staff = CustomUser.objects.filter(role__role_name__in=['Admin', 'Librarian']).count()
     books_issued_today = Loan.objects.filter(loan_date=today).count()
     books_returned_today = Loan.objects.filter(return_date=today).count()
-    overdue_books = Loan.objects.filter(status='Active', due_date__lt=today).count()
+    overdue_books = Loan.objects.filter(Q(status='Overdue') | Q(status='Active', due_date__lt=today)).count()
     pending_fine = Fine.objects.filter(status__in=['Unpaid', 'Partially Paid']).aggregate(total=Sum('amount'))['total'] or 0
     pending_reservations = Reservation.objects.filter(status='Pending').count()
     recent_loans = Loan.objects.select_related('user', 'copy__book').order_by('-loan_date')[:10]
@@ -240,11 +240,19 @@ def create_reader(request):
 def edit_reader(request, user_id):
     reader = get_object_or_404(CustomUser, id=user_id, role__role_name='Reader')
     if request.method == 'POST':
+        try:
+            new_limit = int(request.POST.get('borrowing_limit', 5))
+            if new_limit < 1:
+                raise ValueError
+        except (TypeError, ValueError):
+            messages.error(request, "Borrowing limit must be a positive integer (>= 1).")
+            return redirect('edit_reader', user_id=reader.id)
+
         reader.first_name = request.POST.get('first_name')
         reader.last_name = request.POST.get('last_name')
         reader.email = request.POST.get('email')
         reader.phone = request.POST.get('phone')
-        reader.borrowing_limit = request.POST.get('borrowing_limit', 5)
+        reader.borrowing_limit = new_limit
         reader.is_active = request.POST.get('is_active') == 'on'
         reader.save()
         messages.success(request, "Reader updated successfully!")
