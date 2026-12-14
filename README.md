@@ -26,6 +26,10 @@
   - `v1.0-baseline` (Commit gốc `442911b`): Dùng cho **Lượt chạy 1 (`L1`)** để phát hiện và chụp bằng chứng lỗi thật.
   - `v1.1-fixed`: Phiên bản khắc phục **7/8 lỗi** để chạy **Lượt chạy 2 (`L2` – Kiểm thử xác nhận & Hồi quy)**.
 - **Công nghệ:** Python 3.13 · Django 6.0.8 · SQLite 3 · Bootstrap 5 (3 vai trò: `Admin`, `Librarian` – Thủ thư, `Reader` – Độc giả).
+- **Liên kết Không gian Quản lý Kiểm thử Jira Cloud (Nhóm N05 – `DT02`):**
+  - **Jira Dashboard:** https://zshuriken579-1795577654547.atlassian.net/jira/dashboards/10034
+  - **Jira Board (`DT02`):** https://zshuriken579-1795577654547.atlassian.net/jira/software/projects/DT02/boards/38
+  - **Bộ lọc 40 Issues (`32 Stories + 8 Bugs`):** https://zshuriken579-1795577654547.atlassian.net/issues?filter=10039
 
 ---
 
