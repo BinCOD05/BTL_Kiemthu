@@ -10,7 +10,7 @@ urlpatterns = [
     # Phase 6 - Book Management
     path('manage/', views.manage_books, name='manage_books'),
     path('add/', views.add_book, name='add_book'),
-    path('<int:book_id>/edit/', views.edit_book, name='edit_book'),
+    path('<int:book_id>/edit/', views.add_book, name='edit_book'),
     path('<int:book_id>/delete/', views.delete_book, name='delete_book'),
     # Authors
 path('authors/', views.manage_authors, name='manage_authors'),

@@ -36,6 +36,8 @@ class Loan(models.Model):
         super().save(*args, **kwargs)
 
 class Reservation(models.Model):
+    held_copy = models.OneToOneField('books.BookCopy', null=True, blank=True,
+                                      on_delete=models.SET_NULL, related_name='hold')
     user = models.ForeignKey('users.CustomUser', on_delete=models.CASCADE, related_name='reservations')
     book = models.ForeignKey('books.Book', on_delete=models.CASCADE)
     reservation_date = models.DateField(auto_now_add=True)

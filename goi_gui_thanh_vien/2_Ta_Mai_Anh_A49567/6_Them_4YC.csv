@@ -1,0 +1,13 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,"[YC-34] Trung tâm thông báo: độc giả xem danh sách thông báo, đánh dấu một thông báo hoặc tất cả thông báo là đã đọc.","Trung tâm thông báo: độc giả xem danh sách thông báo, đánh dấu một thông báo hoặc tất cả thông báo là đã đọc.
+Bộ đếm chưa đọc = số Notification có is_read = False của chính người đăng nhập; không thao tác được trên thông báo của người khác.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-34
+Story,"[YC-35] Thủ thư/Admin tải lên, liệt kê và xóa tài nguyên số (tệp đính kèm) gắn với một đầu sách.","Thủ thư/Admin tải lên, liệt kê và xóa tài nguyên số (tệp đính kèm) gắn với một đầu sách.
+Chỉ vai Admin/Librarian truy cập được trang quản lý tài nguyên số; mỗi tài nguyên bắt buộc gắn với một đầu sách.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-35
+Story,[YC-36] Người dùng đã đăng nhập tải xuống tệp tài nguyên số; hệ thống tăng bộ đếm lượt tải (download_count).,"Người dùng đã đăng nhập tải xuống tệp tài nguyên số; hệ thống tăng bộ đếm lượt tải (download_count).
+Bản ghi không có tệp đính kèm trả HTTP 404; mỗi lượt tải thành công tăng download_count đúng 1.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-36
+Story,"[YC-39] Thủ thư/Admin xuất ba báo cáo thống kê dạng Excel (.xlsx): sách mượn nhiều nhất, tiền phạt và độc giả tích cực.","Thủ thư/Admin xuất ba báo cáo thống kê dạng Excel (.xlsx): sách mượn nhiều nhất, tiền phạt và độc giả tích cực.
+Tệp tải về mở được bằng trình đọc .xlsx và chứa đúng tiêu đề cột của từng báo cáo.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-39

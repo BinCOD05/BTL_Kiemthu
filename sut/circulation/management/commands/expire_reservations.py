@@ -1,3 +1,4 @@
+from circulation.services import CirculationService
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from circulation.models import Reservation
@@ -23,8 +24,7 @@ class Command(BaseCommand):
 
         count = 0
         for reservation in stale:
-            reservation.status = 'Expired'
-            reservation.save(update_fields=['status'])
+            CirculationService.release_hold(reservation, 'Expired')
 
             create_notification(
                 user=reservation.user,

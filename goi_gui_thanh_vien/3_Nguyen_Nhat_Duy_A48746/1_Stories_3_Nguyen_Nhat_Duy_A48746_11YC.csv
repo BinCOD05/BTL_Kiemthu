@@ -1,0 +1,34 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,"[YC-16] Trả sách trước hoặc đúng ngày hết hạn (return_date <= due_date): cập nhật phiếu sang Returned, không phát sinh tiền phạt.","Trả sách trước hoặc đúng ngày hết hạn (return_date <= due_date): cập nhật phiếu sang Returned, không phát sinh tiền phạt.
+Bản sao trở lại Available (nếu không có đặt trước); available_copies tăng 1.
+04. Trả sách & Tính phạt quá hạn • Nguyễn Nhất Duy (A48746)",High,DT02 YC-16
+Story,[YC-17] Trả sách quá hạn (return_date > due_date): tự động tính tiền phạt = số ngày quá hạn × 5.00/ngày và tạo bản ghi Fine trạng thái Unpaid.,"Trả sách quá hạn (return_date > due_date): tự động tính tiền phạt = số ngày quá hạn × 5.00/ngày và tạo bản ghi Fine trạng thái Unpaid.
+Cộng dồn số tiền phạt vào user.total_fines của độc giả.
+04. Trả sách & Tính phạt quá hạn • Nguyễn Nhất Duy (A48746)",High,DT02 YC-17
+Story,[YC-18] Ngăn chặn thao tác trả lại một phiếu mượn đã ở trạng thái Returned.,"Ngăn chặn thao tác trả lại một phiếu mượn đã ở trạng thái Returned.
+Báo lỗi 'This book is already returned.' và không sinh bản ghi phạt trùng.
+04. Trả sách & Tính phạt quá hạn • Nguyễn Nhất Duy (A48746)",Medium,DT02 YC-18
+Story,[YC-19] Độc giả tra cứu lịch sử tiền phạt (/fines/) và thực hiện thanh toán khoản phạt (/circulation/pay-fine/<id>/).,"Độc giả tra cứu lịch sử tiền phạt (/fines/) và thực hiện thanh toán khoản phạt (/circulation/pay-fine/<id>/).
+Sau khi thanh toán: Fine chuyển sang Paid, user.total_fines giảm tương ứng (không âm) và độc giả mượn sách lại được.
+04. Trả sách & Tính phạt quá hạn • Nguyễn Nhất Duy (A48746)",High,DT02 YC-19
+Story,"[YC-26] Thủ thư/Admin thêm, sửa, xóa ĐẦU SÁCH (Book) và đồng bộ số lượng bản sao vật lý (BookCopy) với trường total_copies. (Quản lý Tác giả/Thể loại/NXB tách sang YC-38.)","Thủ thư/Admin thêm, sửa, xóa ĐẦU SÁCH (Book) và đồng bộ số lượng bản sao vật lý (BookCopy) với trường total_copies. (Quản lý Tác giả/Thể loại/NXB tách sang YC-38.)
+Mã ISBN không trùng; khi thêm mới, số bản ghi BookCopy sinh ra đúng bằng total_copies.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",Medium,DT02 YC-26
+Story,[YC-27] Thủ thư quản lý hồ sơ độc giả (/readers/) và cập nhật hạn mức mượn (borrowing_limit phải là số nguyên dương >= 1).,"Thủ thư quản lý hồ sơ độc giả (/readers/) và cập nhật hạn mức mượn (borrowing_limit phải là số nguyên dương >= 1).
+Từ chối giá trị borrowing_limit <= 0 hoặc không phải số nguyên.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",High,DT02 YC-27
+Story,"[YC-37] Thủ thư/Admin tạo mới và xóa hồ sơ độc giả (/readers/create/, /readers/<id>/delete/).","Thủ thư/Admin tạo mới và xóa hồ sơ độc giả (/readers/create/, /readers/<id>/delete/).
+Email và username của độc giả mới phải duy nhất; thao tác xóa chỉ nhận phương thức POST.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",Medium,DT02 YC-37
+Story,"[YC-38] Thủ thư/Admin quản lý ba danh mục tham chiếu độc lập: Tác giả, Thể loại và Nhà xuất bản (thêm, sửa, xóa).","Thủ thư/Admin quản lý ba danh mục tham chiếu độc lập: Tác giả, Thể loại và Nhà xuất bản (thêm, sửa, xóa).
+Xóa một mục tham chiếu KHÔNG xóa theo đầu sách: khóa ngoại dùng on_delete=SET_NULL nên trường tương ứng trở thành rỗng.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",Medium,DT02 YC-38
+Story,[YC-43] Toàn vẹn dữ liệu khi xóa: quy định rõ điều gì xảy ra với phiếu mượn và lịch sử khi xóa một đầu sách hoặc bản sao.,"Toàn vẹn dữ liệu khi xóa: quy định rõ điều gì xảy ra với phiếu mượn và lịch sử khi xóa một đầu sách hoặc bản sao.
+Book -> BookCopy -> Loan đều dùng on_delete=CASCADE nên xóa một đầu sách sẽ xóa theo toàn bộ lịch sử mượn của sách đó.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",High,DT02 YC-43
+Story,[YC-44] Hiệu lực tư cách thành viên: thẻ hết hạn (membership_expiry) hoặc tài khoản bị khóa (is_active = False) ảnh hưởng thế nào tới quyền mượn sách.,"Hiệu lực tư cách thành viên: thẻ hết hạn (membership_expiry) hoặc tài khoản bị khóa (is_active = False) ảnh hưởng thế nào tới quyền mượn sách.
+Trường membership_expiry chỉ được hiển thị, không có điểm nào trong luồng mượn kiểm tra hiệu lực của nó.
+03. Mượn sách & Hạn mức • Nguyễn Nhất Duy (A48746)",High,DT02 YC-44
+Story,"[YC-45] Kiểm tra dữ liệu đầu vào phía máy chủ cho biểu mẫu quản trị sách: ISBN trùng, số bản sao không phải số nguyên dương, thiếu trường bắt buộc.","Kiểm tra dữ liệu đầu vào phía máy chủ cho biểu mẫu quản trị sách: ISBN trùng, số bản sao không phải số nguyên dương, thiếu trường bắt buộc.
+books/forms.py là tệp rỗng; add_book và edit_book đọc thẳng request.POST và ép kiểu int() không có bảo vệ.
+06. Quản trị Thủ thư & Phi chức năng • Nguyễn Nhất Duy (A48746)",High,DT02 YC-45

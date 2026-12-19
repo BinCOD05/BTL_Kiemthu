@@ -1,3 +1,7 @@
+from datetime import date
+from django import forms
+from django.db import transaction
+from circulation.models import Loan
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -47,7 +51,10 @@ def book_list(request):
 @login_required
 def book_detail(request, book_id):
     book = get_object_or_404(Book, id=book_id)
-    available_copies = book.copies.filter(status='Available')
+    available_copies = book.copies.filter(
+        Q(status='Available') | Q(status='Reserved', hold__user=request.user,
+                                  hold__status='Pending', hold__expiry_date__gte=date.today())
+    ).order_by('-status')
 
     reviews = book.reviews.select_related('user').order_by('-created_at')
     my_review = reviews.filter(user=request.user).first()
@@ -159,90 +166,54 @@ def manage_books(request):
     return render(request, 'books/manage_books.html', context)
 
 
-@login_required
-@role_required('Admin', 'Librarian')
-def add_book(request):
-    authors = Author.objects.all()
-    categories = Category.objects.all()
-    publishers = Publisher.objects.all()
+class BookForm(forms.ModelForm):
+    total_copies = forms.IntegerField(min_value=1, max_value=10000)
 
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        isbn = request.POST.get('isbn')
-        author_id = request.POST.get('author')
-        category_id = request.POST.get('category')
-        publisher_id = request.POST.get('publisher')
-        publication_year = request.POST.get('publication_year')
-        language = request.POST.get('language', 'English')
-        total_copies = int(request.POST.get('total_copies', 1))
-        summary = request.POST.get('summary')
-        cover_image = request.FILES.get('cover_image')
+    class Meta:
+        model = Book
+        fields = ['title', 'isbn', 'author', 'category', 'publisher', 'publication_year',
+                  'language', 'total_copies', 'summary', 'cover_image']
 
-        book = Book.objects.create(
-            title=title,
-            isbn=isbn,
-            author_id=author_id if author_id else None,
-            category_id=category_id if category_id else None,
-            publisher_id=publisher_id if publisher_id else None,
-            publication_year=publication_year if publication_year else None,
-            language=language,
-            total_copies=total_copies,
-            available_copies=total_copies,
-            summary=summary,
-            cover_image=cover_image
-        )
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ('author', 'category', 'publisher'):
+            self.fields[name].required = False
 
-        # Create physical copies
-        for i in range(total_copies):
-            BookCopy.objects.create(
-                book=book,
-                barcode=f"{book.id}-{i+1:03d}",
-                status='Available'
-            )
-
-        messages.success(request, f"Book '{book.title}' added successfully!")
-        return redirect('books:manage_books')
-
-    context = {
-        'authors': authors,
-        'categories': categories,
-        'publishers': publishers,
-    }
-    return render(request, 'books/add_book.html', context)
+    def clean_total_copies(self):
+        count = self.cleaned_data['total_copies']
+        if self.instance.pk and count < self.instance.copies.count():
+            raise forms.ValidationError("Remove individual copies after checking loan history.")
+        return count
 
 
 @login_required
 @role_required('Admin', 'Librarian')
-def edit_book(request, book_id):
-    book = get_object_or_404(Book, id=book_id)
-    authors = Author.objects.all()
-    categories = Category.objects.all()
-    publishers = Publisher.objects.all()
-
-    if request.method == 'POST':
-        book.title = request.POST.get('title')
-        book.isbn = request.POST.get('isbn')
-        book.author_id = request.POST.get('author') or None
-        book.category_id = request.POST.get('category') or None
-        book.publisher_id = request.POST.get('publisher') or None
-        book.publication_year = request.POST.get('publication_year') or None
-        book.language = request.POST.get('language', 'English')
-        book.summary = request.POST.get('summary')
-
-        if request.FILES.get('cover_image'):
-            book.cover_image = request.FILES.get('cover_image')
-
-        book.save()
-        messages.success(request, "Book updated successfully!")
+@transaction.atomic
+def add_book(request, book_id=None):
+    book = get_object_or_404(Book.objects.select_for_update(), pk=book_id) if book_id else Book()
+    form = BookForm(request.POST if request.method == 'POST' else None, request.FILES, instance=book)
+    if form.is_valid():
+        book = form.save()
+        existing = set(book.copies.values_list('barcode', flat=True))
+        missing = book.total_copies - len(existing)
+        if missing:
+            barcodes = (f"{book.pk}-{i:03d}" for i in range(1, book.total_copies + 1))
+            new = [BookCopy(book=book, barcode=code, status='Available')
+                   for code in barcodes if code not in existing]
+            BookCopy.objects.bulk_create(new[:missing])
+        book.available_copies = book.copies.filter(
+        Q(status='Available') | Q(status='Reserved', hold__user=request.user,
+                                  hold__status='Pending', hold__expiry_date__gte=date.today())
+    ).order_by('-status').count()
+        book.save(update_fields=['available_copies'])
+        messages.success(request, "Book saved successfully!")
         return redirect('books:manage_books')
 
-    context = {
-        'book': book,
-        'authors': authors,
-        'categories': categories,
-        'publishers': publishers,
-    }
-    return render(request, 'books/edit_book.html', context)
+    template = 'books/edit_book.html' if book_id else 'books/add_book.html'
+    return render(request, template, {
+        'book': book, 'form': form, 'authors': Author.objects.all(),
+        'categories': Category.objects.all(), 'publishers': Publisher.objects.all(),
+    })
 
 
 @login_required
@@ -251,6 +222,9 @@ def delete_book(request, book_id):
     book = get_object_or_404(Book, id=book_id)
 
     if request.method == 'POST':
+        if Loan.objects.filter(copy__book=book).exists() or book.reservation_set.filter(status='Pending').exists():
+            messages.error(request, "Cannot delete a book with loan history or pending reservations.")
+            return redirect('books:manage_books')
         title = book.title
         book.delete()
         messages.success(request, f"Book '{title}' deleted successfully!")

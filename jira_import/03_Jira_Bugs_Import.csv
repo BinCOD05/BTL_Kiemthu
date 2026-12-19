@@ -1,147 +1,262 @@
 ﻿Issue Type,Summary,Description,Priority,Labels
-Bug,[BUG-01] [Gia hạn] Cho phép độc giả gia hạn sách đang có người khác Đặt trước (Pending Reservation),"Mã lỗi: BUG-01 | Phát hiện từ Test Case: TC-46 | Vi phạm Yêu cầu: YC-22 (DT02-22)
-Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+Bug,[BUG-01] [Gia hạn] Cho phép độc giả gia hạn sách đang có người khác Đặt trước (Pending Reservation),"TC-46
+YC-22
+Critical
+Closed (Fixed in v1.1)
 1. Đảm bảo docgia01 đang mượn cuốn 'Clean Code' và docgia03 đang có Reservation trạng thái Pending cho 'Clean Code'.
 2. Đăng nhập docgia01 -> mở /circulation/my-books/.
 3. Nhấn nút Renew trên dòng cuốn 'Clean Code'.
-
-Kết quả thực tế (Lượt L1):
 Hệ thống cho phép gia hạn thành công thêm 7 ngày, hiển thị thông báo xanh 'Book renewed successfully. New due date: ...' bất chấp đang có người xếp hàng đặt trước.
-
-Kết quả mong đợi & Căn cứ:
 Hệ thống phải từ chối gia hạn và thông báo sách đã có độc giả khác đặt trước. Căn cứ: YC-22 (Luật nghiệp vụ ưu tiên luân chuyển sách cho hàng đợi đặt trước).
-
-Nguyên nhân gốc trong mã nguồn:
-Hàm CirculationService.renew_book() (circulation/services.py) không truy vấn kiểm tra bảng Reservation với điều kiện book=loan.copy.book, status='Pending'.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-01_Renew_Allowed_When_Reserved_By_Another_Reader.png",Highest,"DT02,BUG-01,YC-22,Severity_Critical"
-Bug,[BUG-02] [Gia hạn] Không kiểm tra giới hạn số lần gia hạn tối đa MAX_RENEWS = 2 (cho phép gia hạn vô hạn lần),"Mã lỗi: BUG-02 | Phát hiện từ Test Case: TC-45 | Vi phạm Yêu cầu: YC-21 (DT02-21)
-Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-01_Renew_Allowed_When_Reserved_By_Another_Reader.png
+Hàm CirculationService.renew_book() (circulation/services.py) không truy vấn kiểm tra bảng Reservation với điều kiện book=loan.copy.book, status='Pending'.",High,DT02 BUG-01 Severity_Critical
+Bug,[BUG-02] [Gia hạn] Không kiểm tra giới hạn số lần gia hạn tối đa MAX_RENEWS = 2 (cho phép gia hạn vô hạn lần),"TC-45
+YC-21
+High
+Closed (Fixed in v1.1)
 1. Đăng nhập docgia01 -> mượn cuốn 'Agile Testing Condensed'.
 2. Mở /circulation/my-books/ -> nhấn nút Renew liên tiếp 3 lần (vượt mốc MAX_RENEWS = 2).
-
-Kết quả thực tế (Lượt L1):
 Cả 3 lần bấm Renew (và các lần thứ 4, 5...) đều thành công, cộng dồn ngày hẹn trả vô thời hạn.
-
-Kết quả mong đợi & Căn cứ:
 Chỉ cho phép gia hạn tối đa 2 lần; lần bấm thứ 3 phải bị từ chối với thông báo đạt giới hạn. Căn cứ: YC-21 & hằng số CirculationService.MAX_RENEWS = 2 đã khai báo trong mã nguồn.
-
-Nguyên nhân gốc trong mã nguồn:
-Model Loan chưa lưu trường renew_count và hàm renew_book() bỏ quên bước so sánh số lần đã gia hạn với hằng số MAX_RENEWS = 2.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-02_Renew_Exceeds_Max_Renews_Limit.png",High,"DT02,BUG-02,YC-21,Severity_High"
-Bug,[BUG-03] [Gia hạn & Tính phạt] Phiếu mượn đã Quá hạn (Overdue) bấm Renew được đổi thẳng về Active mà không bị tính phạt,"Mã lỗi: BUG-03 | Phát hiện từ Test Case: TC-47 | Vi phạm Yêu cầu: YC-23 (DT02-23)
-Mức nghiêm trọng (Severity): Critical | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-02_Renew_Exceeds_Max_Renews_Limit.png
+Model Loan chưa lưu trường renew_count và hàm renew_book() bỏ quên bước so sánh số lần đã gia hạn với hằng số MAX_RENEWS = 2.",High,DT02 BUG-02 Severity_High
+Bug,[BUG-03] [Gia hạn & Tính phạt] Phiếu mượn đã Quá hạn (Overdue) bấm Renew được đổi thẳng về Active mà không bị tính phạt,"TC-47
+YC-23
+Critical
+Closed (Fixed in v1.1)
 1. Đăng nhập docgia02 (đang giữ phiếu mượn 'Designing Data-Intensive Applications' quá hạn 4 ngày, status='Overdue').
 2. Mở /circulation/my-books/ -> nhấn nút Renew.
-
-Kết quả thực tế (Lượt L1):
 Hệ thống cộng thêm 7 ngày vào hạn cũ và gán lại loan.status = 'Active', xóa mất trạng thái Overdue của phiếu mà không tạo khoản phạt nào.
-
-Kết quả mong đợi & Căn cứ:
 Phải từ chối gia hạn đối với phiếu mượn đã quá hạn (status='Overdue' hoặc due_date < today) và yêu cầu trả sách nộp phạt. Căn cứ: YC-23.
-
-Nguyên nhân gốc trong mã nguồn:
-Dòng 134 circulation/services.py viết `if loan.status not in ['Active', 'Overdue']` cho phép cả phiếu Overdue đi qua, trong khi fine_amount chỉ được tính khi gọi return_book().
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-03_Overdue_Loan_Renewed_Without_Fine.png",Highest,"DT02,BUG-03,YC-23,Severity_Critical"
-Bug,[BUG-04] [Đặt trước] Cho phép độc giả tự Đặt trước (Reserve) chính cuốn sách mà bản thân đang mượn,"Mã lỗi: BUG-04 | Phát hiện từ Test Case: TC-52 | Vi phạm Yêu cầu: YC-24 (DT02-24)
-Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-03_Overdue_Loan_Renewed_Without_Fine.png
+Dòng 134 circulation/services.py viết `if loan.status not in ['Active', 'Overdue']` cho phép cả phiếu Overdue đi qua, trong khi fine_amount chỉ được tính khi gọi return_book().",High,DT02 BUG-03 Severity_Critical
+Bug,[BUG-04] [Đặt trước] Cho phép độc giả tự Đặt trước (Reserve) chính cuốn sách mà bản thân đang mượn,"TC-52
+YC-24
+Medium
+Closed (Fixed in v1.1)
 1. Đăng nhập docgia01 (đang giữ bản sao duy nhất của cuốn 'Clean Code' nên available_copies = 0).
 2. Mở trang chi tiết cuốn 'Clean Code' -> nhấn nút 'Reserve this Book'.
-
-Kết quả thực tế (Lượt L1):
 Hệ thống tạo bản ghi Reservation Pending thành công và báo 'Successfully reserved Clean Code...' cho chính người đang cầm cuốn sách đó.
-
-Kết quả mong đợi & Căn cứ:
 Phải chặn không cho người đang có phiếu mượn Active/Overdue trên đầu sách đó tự đặt trước lại. Căn cứ: YC-24.
-
-Nguyên nhân gốc trong mã nguồn:
-Hàm CirculationService.reserve_book() chỉ kiểm tra trùng Reservation và available_copies mà không kiểm tra Loan đang mở của cùng user trên đầu sách đó.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-04_Borrower_Reserves_Own_Active_Book.png",Medium,"DT02,BUG-04,YC-24,Severity_Medium"
-Bug,"[BUG-05] [Trả sách & Hàng đợi] Khi trả sách đang có người Đặt trước, bản sao chuyển thẳng về Available thay vì giữ chỗ FIFO","Mã lỗi: BUG-05 | Phát hiện từ Test Case: TC-38 | Vi phạm Yêu cầu: YC-16 (DT02-16)
-Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Open (Deferred to v1.2)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-04_Borrower_Reserves_Own_Active_Book.png
+Hàm CirculationService.reserve_book() chỉ kiểm tra trùng Reservation và available_copies mà không kiểm tra Loan đang mở của cùng user trên đầu sách đó.",Medium,DT02 BUG-04 Severity_Medium
+Bug,"[BUG-05] [Trả sách & Hàng đợi] Khi trả sách đang có người Đặt trước, bản sao chuyển thẳng về Available thay vì giữ chỗ FIFO","TC-38
+YC-16
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (Deferred to v1.2)
 1. docgia01 đang mượn 'Clean Code', docgia03 đang có Reservation Pending.
 2. docgia01 bấm Return trả sách.
 3. Mở /books/ từ tài khoản docgia02 kiểm tra trạng thái cuốn 'Clean Code'.
-
-Kết quả thực tế (Lượt L1):
 Cuốn sách hiện Available (1) cho phép bất kỳ ai (docgia02) mượn tranh trước người đã đặt trước (docgia03), đồng thời gửi thông báo cho toàn bộ danh sách chờ cùng lúc.
-
-Kết quả mong đợi & Căn cứ:
 Nên chuyển bản sao sang trạng thái 'Reserved' gắn giữ chỗ cho người đầu tiên trong hàng đợi FIFO. Căn cứ: YC-16 & YC-24.
-
-Nguyên nhân gốc trong mã nguồn:
-Hàm return_book() gán cứng copy.status = 'Available' và lặp qua toàn bộ pending_reservations thay vì lấy phần tử đầu tiên theo thời gian đặt.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-05_Returned_Book_Not_Held_For_Reservation.png",Low,"DT02,BUG-05,YC-16,Severity_Medium"
-Bug,[BUG-06] [Thống kê Dashboard] Thẻ 'Overdue Books' trên Staff Dashboard & Reader Dashboard hiển thị 0 dù có sách trạng thái Overdue,"Mã lỗi: BUG-06 | Phát hiện từ Test Case: TC-58 | Vi phạm Yêu cầu: YC-28 (DT02-28)
-Mức nghiêm trọng (Severity): High | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-05_Returned_Book_Not_Held_For_Reservation.png
+Hàm return_book() gán cứng copy.status = 'Available' và lặp qua toàn bộ pending_reservations thay vì lấy phần tử đầu tiên theo thời gian đặt.",Low,DT02 BUG-05 Severity_Medium
+Bug,[BUG-06] [Thống kê Dashboard] Thẻ 'Overdue Books' trên Staff Dashboard & Reader Dashboard hiển thị 0 dù có sách trạng thái Overdue,"TC-58
+YC-28
+High
+Closed (Fixed in v1.1)
 1. CSDL có phiếu mượn quá hạn 4 ngày của docgia02 với status='Overdue'.
 2. Đăng nhập thuthu -> mở /staff-dashboard/ quan sát thẻ đỏ 'Overdue Books'.
-
-Kết quả thực tế (Lượt L1):
 Thẻ 'Overdue Books' hiển thị giá trị 0, làm sai lệch số liệu giám sát sách quá hạn của Thủ thư.
-
-Kết quả mong đợi & Căn cứ:
 Phải đếm đầy đủ cả các phiếu có status='Overdue' lẫn các phiếu status='Active' có due_date < today (kết quả đúng = 1). Căn cứ: YC-28.
-
-Nguyên nhân gốc trong mã nguồn:
-users/views.py dòng 94 & 157 chỉ lọc `Loan.objects.filter(status='Active', due_date__lt=today)` nên bỏ sót toàn bộ bản ghi đã chuyển status sang 'Overdue'.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-06_Staff_Dashboard_Overdue_Count_Zero.png",High,"DT02,BUG-06,YC-28,Severity_High"
-Bug,"[BUG-07] [Quản lý Độc giả] Chức năng Edit Reader thiếu kiểm tra biên ở Server, cho phép lưu hạn mức mượn âm hoặc bằng 0","Mã lỗi: BUG-07 | Phát hiện từ Test Case: TC-57 | Vi phạm Yêu cầu: YC-27 (DT02-27)
-Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-06_Staff_Dashboard_Overdue_Count_Zero.png
+users/views.py dòng 94 & 157 chỉ lọc `Loan.objects.filter(status='Active', due_date__lt=today)` nên bỏ sót toàn bộ bản ghi đã chuyển status sang 'Overdue'.",High,DT02 BUG-06 Severity_High
+Bug,"[BUG-07] [Quản lý Độc giả] Chức năng Edit Reader thiếu kiểm tra biên ở Server, cho phép lưu hạn mức mượn âm hoặc bằng 0","TC-57
+YC-27
+Medium
+Closed (Fixed in v1.1)
 1. Đăng nhập thuthu -> vào /readers/ -> chọn Edit một độc giả.
 2. Gửi request POST với borrowing_limit = -5 (hoặc 0).
-
-Kết quả thực tế (Lượt L1):
 Server lưu trực tiếp giá trị -5 vào trường reader.borrowing_limit trong CSDL và báo 'Reader updated successfully!'
-
-Kết quả mong đợi & Căn cứ:
 Server phải kiểm tra số nguyên dương (borrowing_limit >= 1), từ chối lưu và trả về thông báo lỗi hợp lệ. Căn cứ: YC-27.
-
-Nguyên nhân gốc trong mã nguồn:
-Hàm edit_reader() trong users/views.py dòng 247 gán thẳng `request.POST.get('borrowing_limit', 5)` mà không ép kiểu int và kiểm tra miền giá trị >= 1.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-07_Edit_Reader_Negative_Borrowing_Limit.png",Medium,"DT02,BUG-07,YC-27,Severity_Medium"
-Bug,[BUG-08] [Giao diện & Static JS] Vỡ thẻ phân trang Django trên /books/ và đặt sai đường dẫn tệp static/js/main.js gây lỗi 404,"Mã lỗi: BUG-08 | Phát hiện từ Test Case: TC-12 | Vi phạm Yêu cầu: YC-06 (DT02-6)
-Mức nghiêm trọng (Severity): Medium | Trạng thái sau L2: Closed (Fixed in v1.1)
-Môi trường: Windows 11, Chrome 158, Python 3.13, Django 6.0.8 (Baseline v1.0)
-
-Các bước tái hiện:
+evidence/anh/BUG-07_Edit_Reader_Negative_Borrowing_Limit.png
+Hàm edit_reader() trong users/views.py dòng 247 gán thẳng `request.POST.get('borrowing_limit', 5)` mà không ép kiểu int và kiểm tra miền giá trị >= 1.",Medium,DT02 BUG-07 Severity_Medium
+Bug,[BUG-08] [Giao diện & Static JS] Vỡ thẻ phân trang Django trên /books/ và đặt sai đường dẫn tệp static/js/main.js gây lỗi 404,"TC-12
+YC-06
+Medium
+Closed (Fixed in v1.1)
 1. Đăng nhập docgia01 -> mở trang /books/ (khi có > 8 đầu sách).
 2. Cuộn xuống thanh phân trang cuối trang và mở DevTools Console khi bấm mượn sách.
-
-Kết quả thực tế (Lượt L1):
 Thanh phân trang hiện nguyên chuỗi code `{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add: '3' %}` kèm hai nút trang `1`; file `/static/js/main.js` báo lỗi 404 làm vỡ hàm `showToast()`.
-
-Kết quả mong đợi & Căn cứ:
 Thanh phân trang hiển thị đúng các nút số trang sạch sẽ; tệp `/static/js/main.js` tải thành công HTTP 200 để hiển thị Toast khi mượn sách. Căn cứ: YC-06 & YC-11.
-
-Nguyên nhân gốc trong mã nguồn:
-templates/books/book_list.html dòng 111-112 ngắt dòng bên trong thẻ `{% elif ... %}` và dư dấu cách sau `add:`; tệp `main.js` bị đặt nhầm trong `static/css/js/main.js` thay vì `static/js/main.js`.
-
-Tệp ảnh bằng chứng đính kèm: evidence/anh/BUG-08_Books_Pagination_Raw_Template_Tag.png",High,"DT02,BUG-08,YC-06,Severity_Medium"
+evidence/anh/BUG-08_Books_Pagination_Raw_Template_Tag.png
+templates/books/book_list.html dòng 111-112 ngắt dòng bên trong thẻ `{% elif ... %}` và dư dấu cách sau `add:`; tệp `main.js` bị đặt nhầm trong `static/css/js/main.js` thay vì `static/js/main.js`.",High,DT02 BUG-08 Severity_Medium
+Bug,[BUG-09] [Quản trị sách] Thêm đầu sách với mã ISBN đã tồn tại làm sập trang (HTTP 500),"TC-96
+YC-45, YC-26
+High
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Thủ thư.
+2. Mở /books/add/.
+3. Nhập đầy đủ thông tin hợp lệ nhưng điền mã ISBN trùng với một đầu sách đã có.
+4. Bấm lưu.
+HTTP 500, trang báo lỗi máy chủ kèm IntegrityError: UNIQUE constraint failed: books_book.isbn. Không có thông báo lỗi nào cho người dùng.
+Biểu mẫu phải báo lỗi mã ISBN đã tồn tại và giữ lại dữ liệu đã nhập. Căn cứ: YC-26 (mã ISBN không trùng) và YC-45 (kiểm tra dữ liệu đầu vào phía máy chủ).
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+books/views.py, hàm add_book gọi thẳng Book.objects.create() mà không bắt IntegrityError; dự án không có ModelForm cho Book (books/forms.py là tệp rỗng).",High,DT02 BUG-09 Severity_High
+Bug,[BUG-10] [Quản trị sách] Nhập số bản sao không phải số làm sập trang (HTTP 500),"TC-97
+YC-45
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Thủ thư.
+2. Mở /books/add/.
+3. Gửi biểu mẫu với total_copies = abc.
+HTTP 500 do ValueError khi ép kiểu int(); không tạo đầu sách nào nhưng người dùng nhận trang lỗi máy chủ.
+Biểu mẫu phải báo lỗi số bản sao phải là số nguyên. Căn cứ: YC-45.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+books/views.py: int(request.POST.get('total_copies', 1)) không được bọc trong try/except và không qua lớp kiểm tra của biểu mẫu.",Medium,DT02 BUG-10 Severity_Medium
+Bug,"[BUG-11] [Quản trị sách] Tạo được đầu sách với số bản sao bằng 0 hoặc số âm, không sinh bản sao vật lý nào","TC-98
+YC-45, YC-26
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Thủ thư.
+2. Mở /books/add/.
+3. Gửi biểu mẫu với total_copies = 0, sau đó lặp lại với total_copies = -3.
+4. Mở danh sách bản sao của hai đầu sách vừa tạo.
+Cả hai lần đều trả HTTP 302 (lưu thành công) và tạo ra đầu sách mới với 0 bản ghi BookCopy; tồn kho hiển thị không khớp thực tế.
+Biểu mẫu phải từ chối giá trị nhỏ hơn 1. Căn cứ: YC-26 (số bản sao sinh ra đúng bằng total_copies) và YC-45.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+books/views.py: vòng lặp for i in range(total_copies) không chạy lần nào khi giá trị <= 0, trong khi bản ghi Book vẫn được tạo trước đó.",Medium,DT02 BUG-11 Severity_Medium
+Bug,[BUG-12] [Quản trị sách] Tạo được đầu sách có tiêu đề rỗng,"TC-99
+YC-45
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Thủ thư.
+2. Gửi POST tới /books/add/ với title rỗng, các trường còn lại hợp lệ.
+3. Mở /books/manage/.
+HTTP 302, số đầu sách tăng từ 9 lên 10; bản ghi mới nhất có title là chuỗi rỗng và hiển thị thành một dòng trống trong danh mục.
+Biểu mẫu phải báo lỗi thiếu tiêu đề và không tạo bản ghi. Căn cứ: YC-45.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+books/views.py: add_book không kiểm tra trường bắt buộc; thuộc tính required của HTML bị bỏ qua khi gửi request trực tiếp.",Medium,DT02 BUG-12 Severity_Medium
+Bug,[BUG-13] [Tiền phạt] Thanh toán lại một khoản phạt đã ở trạng thái Paid tiếp tục trừ thêm tiền vào dư nợ của độc giả,"TC-92
+YC-19
+Critical
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Để độc giả phát sinh khoản phạt F = 20.00 và thanh toán hết (F chuyển sang Paid).
+2. Để độc giả phát sinh tiếp khoản phạt G = 10.00 còn Unpaid, dư nợ lúc này là 30.00 (gồm cả phần chưa cập nhật).
+3. Gửi lại POST /circulation/pay-fine/<id của F>/ lần thứ hai.
+4. Đọc lại total_fines của độc giả.
+Dư nợ giảm từ 30.00 xuống 10.00: số tiền 20.00 của khoản phạt F bị trừ thêm lần thứ hai dù khoản này đã được thanh toán.
+Hệ thống phải từ chối thanh toán một khoản phạt đã ở trạng thái Paid và giữ nguyên dư nợ. Căn cứ: YC-19 (sau khi thanh toán, total_fines giảm tương ứng, không âm).
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/views.py, hàm pay_fine không kiểm tra fine.status trước khi xử lý, nên mỗi lần gọi đều thực hiện lại phép trừ user.total_fines.",Highest,DT02 BUG-13 Severity_Critical
+Bug,[BUG-14] [Quản trị sách] Xóa một đầu sách xóa theo toàn bộ lịch sử phiếu mượn của sách đó,"TC-101
+YC-43, YC-26
+Critical
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Tạo một đầu sách có 1 phiếu mượn đã trả (kèm khoản phạt) và 1 phiếu mượn đang Active.
+2. Đăng nhập Thủ thư và xóa đầu sách đó tại /books/<id>/delete/.
+3. Đếm lại số phiếu mượn liên quan trong cơ sở dữ liệu.
+HTTP 302, đầu sách bị xóa và số phiếu mượn liên quan giảm từ 2 xuống 0; hệ thống không cảnh báo gì dù đang có phiếu mượn chưa trả.
+Hệ thống phải chặn xóa khi còn phiếu mượn Active, hoặc giữ lại toàn bộ lịch sử mượn và khoản phạt. Căn cứ: YC-43.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+Chuỗi khóa ngoại BookCopy.book và Loan.copy đều khai báo on_delete=models.CASCADE; hàm delete_book không kiểm tra phiếu mượn còn hiệu lực trước khi xóa.",Highest,DT02 BUG-14 Severity_Critical
+Bug,[BUG-15] [Quản lý độc giả] Xóa hồ sơ độc giả đang giữ sách làm mất phiếu mượn và bỏ lại bản sao kẹt ở trạng thái Issued,"TC-105
+YC-43, YC-37
+Critical
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Để một độc giả có 1 khoản phạt chưa thanh toán và 1 phiếu mượn đang Active.
+2. Đăng nhập Thủ thư và xóa hồ sơ độc giả đó tại /readers/<id>/delete/.
+3. Kiểm tra phiếu mượn và trạng thái bản sao sách.
+HTTP 302, tài khoản bị xóa, phiếu mượn biến mất khỏi cơ sở dữ liệu nhưng bản sao sách vẫn ở trạng thái Issued và không còn người mượn nào - cuốn sách biến mất khỏi tồn kho khả dụng vĩnh viễn.
+Hệ thống phải chặn xóa khi độc giả còn phiếu mượn chưa trả hoặc còn khoản phạt chưa thanh toán. Căn cứ: YC-43, YC-37.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+users/views.py, hàm delete_reader gọi reader.delete() không kiểm tra ràng buộc; Loan.user dùng CASCADE trong khi BookCopy.status không được hoàn lại.",Highest,DT02 BUG-15 Severity_Critical
+Bug,"[BUG-16] [Khôi phục mật khẩu] Liên kết đặt lại mật khẩu đã dùng vẫn hiển thị biểu mẫu, không báo hết hiệu lực","TC-86
+YC-33
+Low
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Yêu cầu khôi phục mật khẩu và mở liên kết trong email.
+2. Đặt mật khẩu mới thành công.
+3. Mở lại đúng liên kết đó lần thứ hai.
+HTTP 200 với tiêu đề ""Set New Password"" và một biểu mẫu rỗng chỉ còn nút bấm; không có dòng nào báo liên kết đã hết hiệu lực. Mật khẩu không bị đổi được lần hai nên không có rủi ro bảo mật, nhưng người dùng không hiểu vì sao thao tác không có tác dụng.
+Trang phải hiển thị thông báo liên kết không còn hợp lệ hoặc đã hết hạn. Căn cứ: YC-33.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+templates/users/password_reset_confirm.html không dùng biến validlink của PasswordResetConfirmView, nên khi token không hợp lệ template vẫn vẽ khung biểu mẫu với {{ form.as_p }} rỗng.",Low,DT02 BUG-16 Severity_Low
+Bug,[BUG-17] [Quản trị sách] Biểu mẫu sửa đầu sách bỏ qua giá trị số bản sao mà thủ thư nhập vào,"TC-100
+YC-26
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Chọn một đầu sách đang có 2 bản sao.
+2. Mở /books/<id>/edit/ và đổi số bản sao từ 2 thành 4.
+3. Lưu lại rồi đọc lại số bản sao khai báo và đếm số bản ghi BookCopy.
+Hệ thống báo cập nhật thành công nhưng số bản sao vẫn là 2 và vẫn chỉ có 2 bản ghi BookCopy: giá trị thủ thư nhập bị bỏ qua hoàn toàn mà không có cảnh báo nào.
+Số bản sao sau khi lưu phải đúng bằng giá trị đã nhập, và số bản ghi BookCopy phải được sinh hoặc xóa cho khớp. Căn cứ: YC-26.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+books/views.py, hàm edit_book không đọc trường total_copies từ request.POST (khác với add_book), nên ô nhập trên biểu mẫu không có tác dụng.",Medium,DT02 BUG-17 Severity_Medium
+Bug,[BUG-18] [Thông báo] Hai đường dẫn đánh dấu đã đọc chấp nhận cả phương thức GET nên thay đổi dữ liệu bằng một lần mở liên kết,"TC-88
+YC-39, YC-45
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Độc giả đang có thông báo chưa đọc.
+2. Mở trực tiếp /notifications/<id>/read/ bằng thanh địa chỉ (một yêu cầu GET).
+3. Mở tiếp /notifications/read-all/ cũng bằng GET.
+4. Đọc lại số thông báo chưa đọc.
+Cả hai đường dẫn trả về HTTP 200 và số thông báo chưa đọc giảm về 0. Thao tác ghi dữ liệu được thực hiện mà không cần biểu mẫu và không cần mã chống giả mạo yêu cầu.
+Hai đường dẫn này chỉ được nhận phương thức POST và phải trả HTTP 405 với yêu cầu GET. Căn cứ: YC-39 (luật phương thức HTTP cho thao tác ghi) và YC-45.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+users/views.py: hai hàm mark_notification_read và mark_all_notifications_read không gắn trình trang trí require_POST, trong khi các hàm ghi dữ liệu khác của dự án đều kiểm tra request.method.",Medium,DT02 BUG-18 Severity_Medium
+Bug,[BUG-19] [Tiền phạt] Không thể thanh toán một phần: hệ thống luôn ghi nhận trả đủ nên trạng thái Partially Paid không bao giờ xảy ra,"TC-91
+YC-19, YC-44
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Để độc giả có một khoản phạt 20.00 ở trạng thái Unpaid.
+2. Gửi POST /circulation/pay-fine/<id>/ kèm số tiền trả một phần là 5.00.
+3. Đọc lại khoản phạt và dư nợ của độc giả.
+Khoản phạt chuyển thẳng sang Paid với paid_amount bằng đúng 20.00; số tiền 5.00 mà người dùng gửi lên bị bỏ qua và dư nợ bị xóa toàn bộ.
+Hệ thống phải ghi nhận đúng số tiền đã trả, giữ khoản phạt ở trạng thái Partially Paid và chỉ trừ phần đã trả khỏi dư nợ. Căn cứ: YC-19 và YC-44.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/views.py, hàm pay_fine gán cứng fine.paid_amount = fine.amount và fine.status = Paid, không đọc số tiền từ biểu mẫu; giá trị Partially Paid khai báo ở circulation/models.py không có chỗ nào gán.",Medium,DT02 BUG-19 Severity_Medium
+Bug,[BUG-20] [Mượn sách] Độc giả đã hết hạn thẻ thư viện vẫn mượn được sách,"TC-107
+YC-36, YC-11
+High
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đặt membership_expiry của một độc giả về một ngày đã qua.
+2. Đăng nhập Thủ thư và lập phiếu mượn cho độc giả đó.
+3. Kiểm tra phiếu mượn vừa tạo.
+Phiếu mượn được lập bình thường, bản sao sách chuyển sang Issued; không có bất kỳ cảnh báo nào về việc thẻ đã hết hạn.
+Hệ thống phải từ chối lập phiếu mượn và báo thẻ thư viện đã hết hạn. Căn cứ: YC-36 (thẻ còn hiệu lực là điều kiện mượn) và YC-11.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/services.py, hàm borrow_book chỉ kiểm tra hạn mức và dư nợ; trường membership_expiry khai báo ở users/models.py không được đọc ở bất kỳ nhánh kiểm tra nào.",High,DT02 BUG-20 Severity_High
+Bug,[BUG-21] [Gia hạn] Yêu cầu đặt trước của chính độc giả lại chặn chính họ gia hạn cuốn sách đang mượn,"TC-110
+YC-22, YC-24
+High
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Để độc giả A đang mượn cuốn sách X và còn quyền gia hạn.
+2. Vẫn với tài khoản A, đặt trước chính cuốn X (yêu cầu ở trạng thái Pending).
+3. Bấm gia hạn phiếu mượn cuốn X.
+Hệ thống từ chối gia hạn với lý do sách đang có người đặt trước, trong khi người đặt trước chính là A. Hạn trả giữ nguyên.
+Luật chặn gia hạn chỉ áp dụng cho yêu cầu đặt trước của người khác; yêu cầu của chính người đang mượn phải được bỏ qua. Căn cứ: YC-22.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/services.py, hàm renew_book lọc Reservation theo book và status Pending mà không loại trừ loan.user, nên tự người mượn cũng bị tính là người xếp hàng.",High,DT02 BUG-21 Severity_High
+Bug,[BUG-22] [Đặt trước] Đặt trước được cuốn sách không còn bản sao nào trong hệ thống,"TC-112
+YC-24, YC-44
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Tạo một đầu sách không có bản sao vật lý nào.
+2. Đăng nhập Độc giả và đặt trước đầu sách đó.
+3. Kiểm tra yêu cầu đặt trước vừa tạo.
+Yêu cầu đặt trước được tạo ở trạng thái Pending kèm ngày hết hiệu lực, dù sẽ không bao giờ có bản sao nào để phục vụ.
+Hệ thống phải từ chối đặt trước khi đầu sách không có bản sao nào và báo rõ lý do. Căn cứ: YC-24 và YC-44.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/views.py, hàm reserve_book chỉ kiểm tra người dùng đã đặt trước cuốn này hay chưa, không đếm số bản sao của đầu sách.",Medium,DT02 BUG-22 Severity_Medium
+Bug,[BUG-23] [Gia hạn] Yêu cầu đặt trước đã quá ngày hết hiệu lực vẫn tiếp tục chặn gia hạn,"TC-117
+YC-22, YC-24
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Tạo một yêu cầu đặt trước cuốn sách X với expiry_date là một ngày đã qua, trạng thái vẫn Pending.
+2. Để độc giả khác đang mượn cuốn X bấm gia hạn.
+Gia hạn bị từ chối vì lý do sách đang có người đặt trước, dù yêu cầu đó đã hết hiệu lực từ trước ngày chạy.
+Yêu cầu đặt trước đã quá expiry_date phải được coi là hết hiệu lực và không còn chặn gia hạn. Căn cứ: YC-22 và YC-24.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+circulation/services.py, hàm renew_book lọc Reservation theo status Pending mà không so sánh expiry_date với ngày hiện tại; dự án cũng không có tác vụ định kỳ nào chuyển yêu cầu quá hạn sang Expired.",Medium,DT02 BUG-23 Severity_Medium
+Bug,[BUG-24] [Trả sách & quá hạn] Không có nơi nào gán trạng thái Overdue cho phiếu mượn quá hạn,"TC-120
+YC-41, YC-17
+High
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Tạo một phiếu mượn có hạn trả đã qua 3 ngày, trạng thái Active.
+2. Mở màn hình quản trị lưu thông và bảng điều khiển thủ thư.
+3. Đọc lại trạng thái của phiếu mượn trong cơ sở dữ liệu.
+Phiếu mượn vẫn ở trạng thái Active sau khi mở mọi màn hình liên quan. Giá trị Overdue chỉ xuất hiện duy nhất trong seed_demo_data.py khi tạo dữ liệu mẫu.
+Phiếu mượn quá hạn phải được chuyển sang trạng thái Overdue, bằng tác vụ định kỳ hoặc ngay khi truy vấn, để báo cáo và cảnh báo quá hạn phản ánh đúng thực tế. Căn cứ: YC-41 và YC-17.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+Tìm toàn bộ mã nguồn chỉ thấy một phép gán Overdue ở seed_demo_data.py dòng 184; circulation/services.py và các view thống kê đều tính quá hạn bằng cách so sánh due_date tại chỗ nên trường status không bao giờ được cập nhật.",High,DT02 BUG-24 Severity_High

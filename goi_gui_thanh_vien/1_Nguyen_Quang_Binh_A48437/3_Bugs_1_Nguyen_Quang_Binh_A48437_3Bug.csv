@@ -1,0 +1,34 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Bug,[BUG-08] [Giao diện & Static JS] Vỡ thẻ phân trang Django trên /books/ và đặt sai đường dẫn tệp static/js/main.js gây lỗi 404,"TC-12
+YC-06
+Medium
+Closed (Fixed in v1.1)
+1. Đăng nhập docgia01 -> mở trang /books/ (khi có > 8 đầu sách).
+2. Cuộn xuống thanh phân trang cuối trang và mở DevTools Console khi bấm mượn sách.
+Thanh phân trang hiện nguyên chuỗi code `{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add: '3' %}` kèm hai nút trang `1`; file `/static/js/main.js` báo lỗi 404 làm vỡ hàm `showToast()`.
+Thanh phân trang hiển thị đúng các nút số trang sạch sẽ; tệp `/static/js/main.js` tải thành công HTTP 200 để hiển thị Toast khi mượn sách. Căn cứ: YC-06 & YC-11.
+evidence/anh/BUG-08_Books_Pagination_Raw_Template_Tag.png
+templates/books/book_list.html dòng 111-112 ngắt dòng bên trong thẻ `{% elif ... %}` và dư dấu cách sau `add:`; tệp `main.js` bị đặt nhầm trong `static/css/js/main.js` thay vì `static/js/main.js`.",High,DT02 BUG-08 Severity_Medium
+Bug,"[BUG-16] [Khôi phục mật khẩu] Liên kết đặt lại mật khẩu đã dùng vẫn hiển thị biểu mẫu, không báo hết hiệu lực","TC-86
+YC-33
+Low
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Yêu cầu khôi phục mật khẩu và mở liên kết trong email.
+2. Đặt mật khẩu mới thành công.
+3. Mở lại đúng liên kết đó lần thứ hai.
+HTTP 200 với tiêu đề ""Set New Password"" và một biểu mẫu rỗng chỉ còn nút bấm; không có dòng nào báo liên kết đã hết hiệu lực. Mật khẩu không bị đổi được lần hai nên không có rủi ro bảo mật, nhưng người dùng không hiểu vì sao thao tác không có tác dụng.
+Trang phải hiển thị thông báo liên kết không còn hợp lệ hoặc đã hết hạn. Căn cứ: YC-33.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+templates/users/password_reset_confirm.html không dùng biến validlink của PasswordResetConfirmView, nên khi token không hợp lệ template vẫn vẽ khung biểu mẫu với {{ form.as_p }} rỗng.",Low,DT02 BUG-16 Severity_Low
+Bug,[BUG-18] [Thông báo] Hai đường dẫn đánh dấu đã đọc chấp nhận cả phương thức GET nên thay đổi dữ liệu bằng một lần mở liên kết,"TC-88
+YC-39, YC-45
+Medium
+Đã sửa và kiểm tra lại ở L4. Sau L3: Open (phát hiện ở lượt L3)
+1. Đăng nhập tài khoản Độc giả đang có thông báo chưa đọc.
+2. Mở trực tiếp /notifications/<id>/read/ bằng thanh địa chỉ (một yêu cầu GET).
+3. Mở tiếp /notifications/read-all/ cũng bằng GET.
+4. Đọc lại số thông báo chưa đọc.
+Cả hai đường dẫn trả về HTTP 200 và số thông báo chưa đọc giảm về 0. Thao tác ghi dữ liệu được thực hiện mà không cần biểu mẫu và không cần mã chống giả mạo yêu cầu.
+Hai đường dẫn này chỉ được nhận phương thức POST và phải trả HTTP 405 với yêu cầu GET. Căn cứ: YC-39 (luật phương thức HTTP cho thao tác ghi) và YC-45.
+reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html
+users/views.py: hai hàm mark_notification_read và mark_all_notifications_read không gắn trình trang trí require_POST, trong khi các hàm ghi dữ liệu khác của dự án đều kiểm tra request.method.",Medium,DT02 BUG-18 Severity_Medium
