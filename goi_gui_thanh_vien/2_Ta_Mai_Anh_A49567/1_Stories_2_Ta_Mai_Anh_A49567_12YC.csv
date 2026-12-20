@@ -1,0 +1,37 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,[YC-06] Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân trang 8 đầu sách/trang.,"Hiển thị danh mục sách (/books/) kèm trạng thái còn bản sao (Available) hoặc hết sách (Not Available) và phân trang 8 đầu sách/trang.
+Thanh phân trang hiển thị đúng số trang, Previous/Next không lỗi HTML/template.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",High,DT02 YC-06
+Story,"[YC-07] Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.","Tìm kiếm trực tiếp (Live AJAX & URL query) đầu sách theo tiêu đề, tên tác giả hoặc mã ISBN.
+Không phân biệt hoa thường; không khớp hiển thị thông báo rỗng rõ ràng.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",High,DT02 YC-07
+Story,"[YC-08] Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.","Lọc danh sách sách theo Thể loại (Category) và sắp xếp theo Tiêu đề A-Z, Z-A, Số bản sao sẵn có, Mới nhất.
+Kết hợp đồng thời từ khóa tìm kiếm, thể loại và thứ tự sắp xếp.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-08
+Story,"[YC-09] Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và danh sách đánh giá.","Xem trang chi tiết đầu sách (/books/<id>/) gồm thông tin xuất bản, số bản sao khả dụng, sách cùng thể loại và danh sách đánh giá.
+Hiển thị nút Borrow khi available_copies > 0; hiển thị nút Reserve khi available_copies = 0.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",High,DT02 YC-09
+Story,"[YC-10] Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.","Độc giả gửi, cập nhật hoặc xóa đánh giá sao (1 đến 5 sao) và tính lại điểm đánh giá trung bình chính xác.
+Điểm sao hợp lệ là số nguyên [1..5]; mỗi độc giả tối đa 1 đánh giá/đầu sách.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-10
+Story,"[YC-28] Staff Dashboard và Reader Dashboard thống kê chính xác tổng số đầu sách, số bản sao sẵn có, tổng tiền phạt treo và tổng số sách quá hạn (tính cả phiếu có trạng thái Overdue lẫn phiếu Active đã qua ngày hẹn trả). (Chức năng xuất báo cáo Excel tách ","Staff Dashboard và Reader Dashboard thống kê chính xác tổng số đầu sách, số bản sao sẵn có, tổng tiền phạt treo và tổng số sách quá hạn (tính cả phiếu có trạng thái Overdue lẫn phiếu Active đã qua ngày hẹn trả). (Chức năng xuất báo cáo Excel tách sang YC-39.)
+Số liệu thẻ 'Overdue Books' khớp 100% với số phiếu quá hạn thực tế trong CSDL, trên CẢ HAI màn hình nhân viên và độc giả.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",High,DT02 YC-28
+Story,[YC-29] Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử nghiệm tiêu chuẩn trên mạng nội bộ.,"Hiệu năng tải trang Danh mục sách (/books/) và Dashboard hoàn tất phản hồi HTTP < 1.5 giây với bộ dữ liệu thử nghiệm tiêu chuẩn trên mạng nội bộ.
+Thời gian phản hồi đo trung vị qua 10 lần tải liên tiếp < 1500ms.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-29
+Story,[YC-30] Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.,"Hiệu năng API tìm kiếm trực tiếp (/books/live-search/) trả về JSON hợp lệ trong vòng < 500ms.
+Mã phản hồi HTTP 200, Content-Type application/json, độ trễ < 500ms.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-30
+Story,"[YC-34] Trung tâm thông báo: độc giả xem danh sách thông báo, đánh dấu một thông báo hoặc tất cả thông báo là đã đọc.","Trung tâm thông báo: độc giả xem danh sách thông báo, đánh dấu một thông báo hoặc tất cả thông báo là đã đọc.
+Bộ đếm chưa đọc = số Notification có is_read = False của chính người đăng nhập; không thao tác được trên thông báo của người khác.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-34
+Story,"[YC-35] Thủ thư/Admin tải lên, liệt kê và xóa tài nguyên số (tệp đính kèm) gắn với một đầu sách.","Thủ thư/Admin tải lên, liệt kê và xóa tài nguyên số (tệp đính kèm) gắn với một đầu sách.
+Chỉ vai Admin/Librarian truy cập được trang quản lý tài nguyên số; mỗi tài nguyên bắt buộc gắn với một đầu sách.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-35
+Story,[YC-36] Người dùng đã đăng nhập tải xuống tệp tài nguyên số; hệ thống tăng bộ đếm lượt tải (download_count).,"Người dùng đã đăng nhập tải xuống tệp tài nguyên số; hệ thống tăng bộ đếm lượt tải (download_count).
+Bản ghi không có tệp đính kèm trả HTTP 404; mỗi lượt tải thành công tăng download_count đúng 1.
+02. Danh mục & Tìm kiếm sách • Tạ Mai Anh (A49567)",Medium,DT02 YC-36
+Story,"[YC-39] Thủ thư/Admin xuất ba báo cáo thống kê dạng Excel (.xlsx): sách mượn nhiều nhất, tiền phạt và độc giả tích cực.","Thủ thư/Admin xuất ba báo cáo thống kê dạng Excel (.xlsx): sách mượn nhiều nhất, tiền phạt và độc giả tích cực.
+Tệp tải về mở được bằng trình đọc .xlsx và chứa đúng tiêu đề cột của từng báo cáo.
+06. Quản trị Thủ thư & Phi chức năng • Tạ Mai Anh (A49567)",Medium,DT02 YC-39

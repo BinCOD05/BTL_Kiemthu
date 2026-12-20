@@ -1,3 +1,5 @@
+from django.views.decorators.http import require_POST
+from django.db.models import F
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -155,7 +157,7 @@ def staff_dashboard(request):
     books_issued_today = Loan.objects.filter(loan_date=today).count()
     books_returned_today = Loan.objects.filter(return_date=today).count()
     overdue_books = Loan.objects.filter(Q(status='Overdue') | Q(status='Active', due_date__lt=today)).count()
-    pending_fine = Fine.objects.filter(status__in=['Unpaid', 'Partially Paid']).aggregate(total=Sum('amount'))['total'] or 0
+    pending_fine = Fine.objects.filter(status__in=['Unpaid', 'Partially Paid']).aggregate(total=Sum(F('amount') - F('paid_amount')))['total'] or 0
     pending_reservations = Reservation.objects.filter(status='Pending').count()
     recent_loans = Loan.objects.select_related('user', 'copy__book').order_by('-loan_date')[:10]
 
@@ -266,6 +268,9 @@ def delete_reader(request, user_id):
     reader = get_object_or_404(CustomUser, id=user_id, role__role_name='Reader')
     if request.method == 'POST':
         username = reader.username
+        if reader.loans.exists() or reader.fines.exists() or reader.reservations.filter(status='Pending').exists():
+            messages.error(request, "Cannot delete a reader with loans, fines or pending reservations. Deactivate instead.")
+            return redirect('reader_list')
         reader.delete()
         messages.success(request, f"Reader '{username}' deleted successfully!")
         return redirect('reader_list')
@@ -390,8 +395,8 @@ def reports(request):
 
     # 2. Fine Report
     total_fines = Fine.objects.aggregate(total=Sum('amount'))['total'] or 0
-    paid_fines = Fine.objects.filter(status='Paid').aggregate(total=Sum('paid_amount'))['total'] or 0
-    pending_fines = Fine.objects.filter(status__in=['Unpaid', 'Partially Paid']).aggregate(total=Sum('amount'))['total'] or 0
+    paid_fines = Fine.objects.aggregate(total=Sum('paid_amount'))['total'] or 0
+    pending_fines = Fine.objects.filter(status__in=['Unpaid', 'Partially Paid']).aggregate(total=Sum(F('amount') - F('paid_amount')))['total'] or 0
 
     # 3. Active Readers
     active_readers = (
@@ -546,6 +551,7 @@ def get_notifications(request):
 
 
 @login_required
+@require_POST
 def mark_notification_read(request, notification_id):
     notification = get_object_or_404(Notification, id=notification_id, user=request.user)
     notification.is_read = True
@@ -554,6 +560,7 @@ def mark_notification_read(request, notification_id):
 
 
 @login_required
+@require_POST
 def mark_all_notifications_read(request):
     Notification.objects.filter(user=request.user, is_read=False).update(is_read=True)
     return JsonResponse({'success': True})

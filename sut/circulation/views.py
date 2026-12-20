@@ -1,3 +1,7 @@
+from decimal import Decimal
+from django import forms
+from django.db import transaction
+from users.models import CustomUser
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -89,8 +93,7 @@ def cancel_reservation(request, reservation_id):
     reservation = get_object_or_404(
         Reservation, id=reservation_id, user=request.user, status='Pending'
     )
-    reservation.status = 'Cancelled'
-    reservation.save()
+    CirculationService.release_hold(reservation, 'Cancelled')
     messages.success(request, f"Reservation for '{reservation.book.title}' cancelled.")
     return redirect('dashboard')
 
@@ -104,20 +107,31 @@ def my_books(request):
 
 @login_required
 @role_required('Reader')
+@transaction.atomic
 def pay_fine(request, fine_id):
-    fine = get_object_or_404(Fine, id=fine_id, user=request.user)
-    if request.method == 'POST':
-        fine.status = 'Paid'
-        fine.paid_amount = fine.amount
-        fine.payment_date = timezone.now().date()
-        fine.save()
-
-        # Update user total fines
-        user = request.user
-        user.total_fines = max(user.total_fines - fine.amount, 0)
-        user.save()
-
-        messages.success(request, "Fine paid successfully!")
+    fine = get_object_or_404(Fine.objects.select_for_update(), id=fine_id, user=request.user)
+    remaining = fine.amount - fine.paid_amount
+    if remaining <= 0 or fine.status == 'Paid':
         return redirect('circulation:my_books')
+    error = None
+    if request.method == 'POST':
+        field = forms.DecimalField(min_value=Decimal('0.01'), max_value=remaining,
+                                   max_digits=10, decimal_places=2)
+        try:
+            amount = field.clean(request.POST.get('amount', remaining))
+        except forms.ValidationError as exc:
+            error = exc.messages[0]
+        else:
+            fine.paid_amount += amount
+            fine.status = 'Paid' if amount == remaining else 'Partially Paid'
+            fine.payment_date = timezone.now().date()
+            fine.save()
+            user = CustomUser.objects.select_for_update().get(pk=request.user.pk)
+            user.total_fines = max(user.total_fines - amount, 0)
+            user.save(update_fields=['total_fines'])
+            messages.success(request, "Fine paid successfully!" if fine.status == "Paid" else "Partial payment recorded.")
+            return redirect('circulation:my_books')
 
-    return render(request, 'circulation/pay_fine.html', {'fine': fine})
+    return render(request, 'circulation/pay_fine.html', {
+        'fine': fine, 'remaining': remaining, 'error': error,
+    })

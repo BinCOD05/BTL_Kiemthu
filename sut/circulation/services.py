@@ -17,7 +17,19 @@ class CirculationService:
     @staticmethod
     @transaction.atomic
     def borrow_book(user, copy):
-        if copy.status != 'Available':
+        copy.refresh_from_db(from_queryset=BookCopy.objects.select_for_update())
+        if user.membership_expiry and user.membership_expiry < date.today():
+            raise ValidationError("Library membership has expired.")
+        if copy.status == 'Reserved':
+            hold = Reservation.objects.select_for_update().filter(
+                held_copy=copy, user=user, status='Pending', expiry_date__gte=date.today()
+            ).first()
+            if not hold:
+                raise ValidationError("This copy is reserved for another reader.")
+            hold.status = 'Fulfilled'
+            hold.held_copy = None
+            hold.save(update_fields=['status', 'held_copy'])
+        elif copy.status != 'Available':
             raise ValidationError("This book copy is not available.")
 
         if user.total_fines > 0:
@@ -58,6 +70,7 @@ class CirculationService:
     @staticmethod
     @transaction.atomic
     def return_book(loan):
+        loan.refresh_from_db(from_queryset=Loan.objects.select_for_update())
         if loan.status == 'Returned':
             raise ValidationError("This book is already returned.")
 
@@ -83,12 +96,7 @@ class CirculationService:
         loan.save()
 
         copy = loan.copy
-        copy.status = 'Available'
-        copy.save()
-
-        book = copy.book
-        book.available_copies = book.copies.filter(status='Available').count()
-        book.save()
+        CirculationService.allocate_copy(copy)
 
         # Notifications (BEFORE return)
         if fine_amount > 0:
@@ -110,13 +118,21 @@ class CirculationService:
                 send_email=False
             )
 
-        # Notify reservation users
-        pending_reservations = Reservation.objects.filter(
-            book=copy.book,
-            status='Pending'
-        ).select_related('user')
+        return loan, fine_amount
 
-        for reservation in pending_reservations:
+    @staticmethod
+    def allocate_copy(copy):
+        reservation = Reservation.objects.select_for_update().filter(
+            book=copy.book, status='Pending', expiry_date__gte=date.today(), held_copy=None
+        ).order_by('reservation_date', 'pk').first()
+        copy.status = 'Reserved' if reservation else 'Available'
+        copy.save(update_fields=['status'])
+        book = copy.book
+        book.available_copies = book.copies.filter(status='Available').count()
+        book.save(update_fields=['available_copies'])
+        if reservation:
+            reservation.held_copy = copy
+            reservation.save(update_fields=['held_copy'])
             create_notification(
                 user=reservation.user,
                 title='Reserved Book Available',
@@ -126,7 +142,18 @@ class CirculationService:
                 send_email=True
             )
 
-        return loan, fine_amount
+    @staticmethod
+    @transaction.atomic
+    def release_hold(reservation, status):
+        current = Reservation.objects.select_for_update().get(pk=reservation.pk)
+        if current.status != 'Pending':
+            return
+        copy = current.held_copy
+        current.status = status
+        current.held_copy = None
+        current.save(update_fields=['status', 'held_copy'])
+        if copy:
+            CirculationService.allocate_copy(copy)
 
     @staticmethod
     @transaction.atomic
@@ -143,7 +170,9 @@ class CirculationService:
         if loan.renew_count >= CirculationService.MAX_RENEWS:
             raise ValidationError(f"Maximum renewal limit ({CirculationService.MAX_RENEWS}) reached.")
 
-        if Reservation.objects.filter(book=loan.copy.book, status='Pending').exists():
+        if Reservation.objects.filter(
+            book=loan.copy.book, status='Pending', expiry_date__gte=date.today()
+        ).exclude(user=loan.user).exists():
             raise ValidationError("Cannot renew because another reader has reserved this book.")
 
         loan.due_date = loan.due_date + timedelta(days=CirculationService.MAX_RENEW_DAYS)
@@ -165,7 +194,11 @@ class CirculationService:
     @staticmethod
     @transaction.atomic
     def reserve_book(user, book):
-        existing = Reservation.objects.filter(user=user, book=book, status='Pending').exists()
+        if not book.copies.exists():
+            raise ValidationError("Cannot reserve a book without copies.")
+        existing = Reservation.objects.filter(
+            user=user, book=book, status='Pending', expiry_date__gte=date.today()
+        ).exists()
         if existing:
             raise ValidationError("You already have a pending reservation for this book.")
 

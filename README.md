@@ -1,73 +1,50 @@
-# Bài Tập Lớn Kiểm Thử và Đảm Bảo Chất Lượng Phần Mềm (INT1401) – Nhóm N05
+# INT1401 • Nhóm 05 | Kiểm thử hệ thống thư viện DT02
 
-**Đề tài `DT02`:** Kiểm thử toàn diện **Hệ thống Quản lý Thư viện trực tuyến (Online Library Management System)**  
-**Lớp:** `[Class_4] Kiểm thử K1_2627` – Trường Đại học Thăng Long  
-**Giảng viên hướng dẫn:** Cô **Đinh Thị Thuý** (`thuydt@thanglong.edu.vn`)
+## L4 • v1.2 • 19/12/2026
 
----
+109/109 bài tự động đạt. Đã kiểm tra lại 17 lỗi mở sau L3, gồm BUG-05 và BUG-09 đến BUG-24. Phạm vi gồm TC-38, TC-65 đến TC-128, 24 bài đơn vị và 20 kịch bản Selenium. Chưa chạy lại riêng từng ca trong 63 ca hộp đen còn lại.
 
-## 1. Thành viên Nhóm N05 & Phân công
+[Hồ sơ và quyết định ở sheet 12–13](docs/INT1401_Nhom05_HoSoKiemThu.xlsx) · [Kết quả Django](reports/bao_cao_chay/L4_Django.xml) · [Kết quả Selenium](reports/bao_cao_chay/L4_Selenium.xml)
 
-| STT | Mã SV | Họ và tên | Vai trò | Cụm chức năng & Hạng mục phụ trách |
-|:---:|:---:|---|---|---|
-| 1 | **A48437** | **Nguyễn Quang Bình** | Nhóm trưởng | Xác thực, Phân quyền RBAC (`YC-01..05`), Mượn sách & Hạn mức (`YC-11..15`), Bảo mật (`YC-31..32`), Khung **Selenium POM** |
-| 2 | **A48746** | **Nguyễn Nhất Duy** | Thành viên | Trả sách & Tính phạt quá hạn (`YC-16..19`), Quản trị sách & Độc giả (`YC-26..27`), **Unit Test Hộp trắng** (`pytest-cov`) |
-| 3 | **A45988** | **Lê Xuân Ninh** | Thành viên | Gia hạn & Đặt trước (`YC-20..25`), Phân tích **Lớp tương đương – Giá trị biên – Bảng quyết định** |
-| 4 | **A49567** | **Tạ Mai Anh** | Thành viên | Danh mục & Tìm kiếm (`YC-06..10`), Thống kê Dashboard (`YC-28`), Kiểm thử Phi chức năng (`YC-29..30`), Tổng hợp **Jira Dashboard & Slide** |
+Chạy từ thư mục BTL_Kiemthu sau khi cài các gói ở bước 1.
 
----
-
-## 2. Hệ thống dưới kiểm thử (System Under Test – SUT)
-
-- **Tên hệ thống:** Online Library Management System
-- **Nguồn gốc mã nguồn mở:** https://github.com/sarathy7-tech/online-library-management-system
-- **Giấy phép hợp lệ:** **MIT License** (xem [nguon_he_thong/LICENSE_MIT.txt](nguon_he_thong/LICENSE_MIT.txt) & [THONG_TIN_NGUON_HE_THONG.md](nguon_he_thong/THONG_TIN_NGUON_HE_THONG.md))
-- **Hai phiên bản đối chứng kiểm thử (lưu bằng Git Tag trong repo):**
-  - `v1.0-baseline` (Commit gốc `442911b`): Dùng cho **Lượt chạy 1 (`L1`)** để phát hiện và chụp bằng chứng lỗi thật.
-  - `v1.1-fixed`: Phiên bản khắc phục **7/8 lỗi** để chạy **Lượt chạy 2 (`L2` – Kiểm thử xác nhận & Hồi quy)**.
-- **Công nghệ:** Python 3.13 · Django 6.0.8 · SQLite 3 · Bootstrap 5 (3 vai trò: `Admin`, `Librarian` – Thủ thư, `Reader` – Độc giả).
-- **Liên kết Không gian Quản lý Kiểm thử Jira Cloud (Nhóm N05 – `DT02`):**
-  - **Jira Dashboard:** https://zshuriken579-1795577654547.atlassian.net/jira/dashboards/10034
-  - **Jira Board (`DT02`):** https://zshuriken579-1795577654547.atlassian.net/jira/software/projects/DT02/boards/38
-  - **Bộ lọc 40 Issues (`32 Stories + 8 Bugs`):** https://zshuriken579-1795577654547.atlassian.net/issues?filter=10039
-
----
-
-## 3. Tóm tắt Kết quả Kiểm thử Đạt được
-
-| Hạng mục kiểm thử | Số lượng / Kết quả Lượt 1 (`v1.0`) | Kết quả Lượt 2 (`v1.1` Hồi quy) | Nơi lưu bằng chứng trong Repo |
-|---|---|---|---|
-| **Đặc tả yêu cầu (SRS / Jira Stories)** | **32 Yêu cầu** (`28` Chức năng/Nghiệp vụ + `4` Phi chức năng) | Độ phủ truy vết **100% (32/32)** | `jira_import/01_Jira_Stories_Import.csv`, `docs/` |
-| **Kiểm thử Hộp đen (Jira AIO Tests)** | **64 Test Cases** → `55 Pass / 9 Fail` (`85.9%`) | **`63 Pass / 1 Open`** (**`98.4%`**) | `jira_import/02_DT02_AIO_Tests_Linked_DT02.csv` |
-| **Quản lý Lỗi (Jira Bug Tracking)** | Phát hiện **8 Bugs thực tế** (`2 Critical, 3 High, 3 Medium`) | **Đã sửa & đóng `7/8 Bugs`** (`0` Critical/High mở; `BUG-05` Medium dời `v1.2`) | `evidence/anh/BUG-01..08.png`, `jira_import/03_Jira_Bugs_Import.csv` |
-| **Kiểm thử Hộp trắng (Unit Test & CFG)** | **24 Unit Tests** (`WB-01..24`) → `20 Pass / 4 Fail` | **`24/24 Pass (100%)`** · Độ phủ câu lệnh & nhánh **`98%`** | `tests/unit_whitebox/`, `reports/do_phu/index.html` |
-| **Kiểm thử Tự động Web (Selenium POM)** | **20 Kịch bản E2E POM** (+ `2` luồng Selenium IDE `.side`) | **`20/20 Pass (100%)`** chạy ổn định | `tests/selenium_e2e/`, `reports/bao_cao_chay/` |
-
----
-
-## 4. Cấu trúc Thư mục Dự án
-
-```text
-BTL_Nhom05_DT02/
-├── sut/                                         # Mã nguồn hệ thống Quản lý thư viện (Django + SQLite)
-│   ├── books/ · circulation/ · users/           # Các module nghiệp vụ (CirculationService ở circulation/services.py)
-│   └── seed_demo_data.py                        # Script tạo 5 tài khoản mẫu & 10 đầu sách (19 bản sao)
-├── tests/
-│   ├── unit_whitebox/                           # 24 bài Unit Test Hộp trắng theo đường đi cơ bản V(G)
-│   └── selenium_e2e/                            # 20 bài kiểm thử tự động E2E theo Page Object Model + tệp .side
-├── reports/
-│   ├── do_phu/index.html                        # Báo cáo HTML đo độ phủ nhánh pytest-cov (98% coverage)
-│   └── bao_cao_chay/                            # Báo cáo pytest-html của Unit Test, Selenium L1 & Selenium L2
-├── evidence/anh/                                # 8 ảnh chụp màn hình bằng chứng lỗi thật (BUG-01..BUG-08.png)
-├── jira_import/                                 # Bộ CSV import trực tiếp lên Jira Cloud & AIO Tests + Hướng dẫn
-├── docs/                                        # Hồ sơ Excel 10 sheet, Kế hoạch kiểm thử & Báo cáo tổng kết (.docx)
-├── nguon_he_thong/                              # Giấy phép MIT License & thông tin commit hệ thống gốc
-└── Slide_BaoCao_BTL_Nhom05_DT02.pptx            # Slide thuyết trình bảo vệ Bài tập lớn
+```powershell
+python sut/manage.py migrate
+python -m pytest -c tests/regression/pytest.ini tests/regression tests/unit_whitebox -q
 ```
 
----
+Đặt lịch hằng ngày cho `python sut/manage.py expire_reservations` và `python sut/manage.py send_due_reminders`. Lệnh thứ nhất chuyển chỗ đã hết hạn cho người kế tiếp. Lệnh thứ hai cập nhật trạng thái quá hạn.
 
-## 5. Hướng dẫn Cài đặt & Chạy lại Toàn bộ Bộ Kiểm thử
+**Chỉ chạy Selenium trên bản sao thử nghiệm.** Mỗi ca tự nạp lại dữ liệu và xóa các giao dịch trong cơ sở dữ liệu của bản sao.
+
+## Kết quả trước sửa • L1–L3
+
+46 yêu cầu • 128 ca hộp đen • 192 lượt thực thi • 24 lỗi
+
+**Chưa phát hành v1.1. Trong 17 lỗi đang mở có 3 lỗi Critical và 4 lỗi High. Ưu tiên sửa BUG-13, BUG-14 và BUG-15 trước khi kiểm tra lại trên v1.2.**
+
+L1 đạt 54/64 ca. L2 chạy lại cùng bộ và đạt 63/64. L3 kiểm tra 64 ca mới và đạt 47/64. Trong 17 ca trượt ở L3, TC-122 gặp lại BUG-05, 16 ca còn lại phát hiện lỗi mới.
+
+| Thành viên | Yêu cầu phụ trách | Ca viết | Lỗi đối chiếu |
+|---|---|---:|---:|
+| Nguyễn Quang Bình (A48437) | YC-01, YC-02, YC-03, YC-04, YC-05, YC-11, YC-12, YC-13, YC-14, YC-15, YC-31, YC-32, YC-33, YC-40, YC-46 | 32 | 3 |
+| Tạ Mai Anh (A49567) | YC-06, YC-07, YC-08, YC-09, YC-10, YC-28, YC-29, YC-30, YC-34, YC-35, YC-36, YC-39 | 32 | 1 |
+| Nguyễn Nhất Duy (A48746) | YC-16, YC-17, YC-18, YC-19, YC-26, YC-27, YC-37, YC-38, YC-43, YC-44, YC-45 | 32 | 12 |
+| Lê Xuân Ninh (A45988) | YC-20, YC-21, YC-22, YC-23, YC-24, YC-25, YC-41, YC-42 | 32 | 8 |
+
+Phân công lỗi mới theo người viết ca phát hiện lỗi. BUG-08 giữ phân công cũ cho Bình. Xem [gói cá nhân](goi_gui_thanh_vien/) và [hướng dẫn Jira](jira_import/HUONG_DAN_IMPORT_JIRA_5_PHUT.md).
+
+## Tài liệu và bằng chứng
+
+- [Hồ sơ 12 sheet](docs/INT1401_Nhom05_HoSoKiemThu.xlsx) · [Kịch bản demo](docs/Demo_TaMaiAnh.md) · [Slide](Slide_BaoCao_BTL_Nhom05_DT02.pptx)
+- [Đặc tả](docs/INT1401_Nhom05_DacTaYeuCau.docx) · [Kế hoạch](docs/INT1401_Nhom05_KeHoachKiemThu.docx) · [Tổng kết](docs/INT1401_Nhom05_BaoCaoTongKet.docx)
+- [L3](reports/bao_cao_chay/bao_cao_chay_TC65_TC128.html) · [Độ phủ](reports/do_phu/index.html) · [Ảnh lỗi](evidence/anh/)
+- 24 bài kiểm thử đơn vị. Độ phủ trên circulation/services.py đạt 93/94 câu lệnh và 29/30 nhánh. Bộ Selenium L2 đạt 20/20.
+- [Nguồn hệ thống và giấy phép MIT](nguon_he_thong/THONG_TIN_NGUON_HE_THONG.md) · [Jira](https://zshuriken579-1795577654547.atlassian.net/jira/software/projects/DT02/boards/38)
+
+## Cài mới trong PowerShell từ BTL_Kiemthu
+
+Chỉ nạp dữ liệu mẫu trên cơ sở dữ liệu mới. Demo hiện dùng cổng 8050. Bộ Selenium dùng cổng 8000.
 
 ### Bước 1: Cài đặt môi trường & khởi tạo dữ liệu mẫu
 ```powershell
@@ -94,6 +71,6 @@ cd tests\unit_whitebox
 ### Bước 3: Chạy Kiểm thử Tự động Giao diện Web (`Selenium WebDriver 4 + pytest POM`)
 *(Yêu cầu máy chủ Django đang chạy ở `http://127.0.0.1:8000`)*
 ```powershell
-cd C:\Users\admin\Desktop\BTL_Nhom05_DT02
+Set-Location "C:\MyProject\Kiểm thử\BTL_Kiemthu"
 .\.venv\Scripts\pytest tests\selenium_e2e -v --html=reports\bao_cao_chay\selenium_report_L2_regression.html --self-contained-html
 ```

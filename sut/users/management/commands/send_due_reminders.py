@@ -37,6 +37,8 @@ class Command(BaseCommand):
 
         count_overdue = 0
         for loan in overdue:
+            loan.status = 'Overdue'
+            loan.save(update_fields=['status'])
             create_notification(
                 user=loan.user,
                 title='Book Overdue',

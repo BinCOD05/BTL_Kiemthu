@@ -318,7 +318,7 @@
                         <div class="text-muted" style="font-size: 11px;">${n.created_at}</div>
                     `;
                         li.addEventListener('click', () => {
-                            fetch(`/notifications/${n.id}/read/`)
+                            fetch(`/notifications/${n.id}/read/`, {method: "POST", headers: {"X-CSRFToken": "{{ csrf_token }}"}})
                                 .then(() => loadNotifications());
                             if (n.link) window.location.href = n.link;
                         });
@@ -332,7 +332,7 @@
         if (markAllBtn) {
             markAllBtn.addEventListener('click', function(e) {
                 e.preventDefault();
-                fetch("{% url 'mark_all_read' %}")
+                fetch("{% url 'mark_all_read' %}", {method: "POST", headers: {"X-CSRFToken": "{{ csrf_token }}"}})
                     .then(() => loadNotifications());
             });
         }

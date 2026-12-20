@@ -1,0 +1,47 @@
+﻿Case_ID,Title,Description,Pre-condition,Folder,Priority,Type,Requirements,Step,Data,Expected Result
+TC-65,[TC-65] Tìm kiếm sách theo tên tác giả,"YC-07 • Xác nhận trường tác giả cũng nằm trong phạm vi tìm kiếm, không chỉ tiêu đề; nếu thiếu, độc giả tra theo tác giả sẽ không ra kết quả.",Đã đăng nhập vai Reader; CSDL có sách của tác giả 'Nguyen Nhat Anh'.,02. Danh mục & Tìm kiếm sách,Medium,Functional,DT02-54,"1. Mở /books/
+2. Nhập tên tác giả vào ô tìm kiếm
+3. Gửi tìm kiếm",q=Nguyen Nhat Anh,Danh sách chỉ còn các đầu sách của tác giả đó; không có kết quả thừa.
+TC-66,[TC-66] Biên từ khóa rỗng: tìm kiếm chuỗi rỗng trả về toàn bộ danh mục,YC-07 • Chạm biên dưới của miền từ khóa (độ dài 0): xác nhận hệ thống coi từ khóa rỗng là 'không lọc' thay vì trả về 0 kết quả.,Đã đăng nhập vai Reader; CSDL có ít nhất 9 đầu sách.,02. Danh mục & Tìm kiếm sách,Medium,Boundary,DT02-54,"1. Mở /books/?q=
+2. Đối chiếu tổng số đầu sách với /books/",q= (chuỗi rỗng),"Trang hiển thị đầy đủ danh mục với phân trang 8 đầu sách/trang, giống hệt khi không truyền tham số q."
+TC-67,[TC-67] Tìm kiếm với ký tự đặc biệt và chuỗi tấn công SQL không gây lỗi máy chủ,"YC-07 • Kiểm chứng ORM tham số hóa truy vấn: dữ liệu bất thường ở ranh giới tin cậy phải trả kết quả rỗng, tuyệt đối không HTTP 500 hay lộ câu SQL.",Đã đăng nhập vai Reader.,02. Danh mục & Tìm kiếm sách,High,Security,DT02-54,"1. Mở /books/ và nhập chuỗi tấn công vào ô tìm kiếm
+2. Gửi tìm kiếm
+3. Quan sát mã HTTP và nội dung trang",q=' OR 1=1 -- và q=<script>alert(1)</script>,"HTTP 200, hiển thị thông báo không tìm thấy kết quả; không lộ traceback, không thực thi mã script."
+TC-68,[TC-68] Biên phân trang: trang cuối cùng và số trang vượt quá phạm vi,YC-06 • Chạm biên trên của tham số page: xác nhận trang cuối hiển thị đúng số dư và yêu cầu ?page=999 được xử lý có kiểm soát.,Đã đăng nhập vai Reader; CSDL có 9 đầu sách (2 trang).,02. Danh mục & Tìm kiếm sách,Medium,Boundary,DT02-53,"1. Mở /books/?page=2
+2. Mở /books/?page=999",page=2; page=999,"Trang 2 hiển thị 1 đầu sách còn lại; ?page=999 trả về trang cuối hoặc thông báo lỗi rõ ràng, không HTTP 500."
+TC-69,[TC-69] Tham số phân trang không phải số bị xử lý an toàn,YC-06 • Lớp không hợp lệ của tham số page (chuỗi ký tự): kiểm chứng hệ thống không ép kiểu thiếu bảo vệ ở tầng hiển thị.,Đã đăng nhập vai Reader.,02. Danh mục & Tìm kiếm sách,Medium,Negative,DT02-53,"1. Mở /books/?page=abc
+2. Quan sát mã HTTP trả về",page=abc,"Trả về trang 1 hoặc thông báo lỗi hợp lệ; không HTTP 500, không traceback."
+TC-70,[TC-70] Lọc theo mã thể loại không tồn tại,YC-08 • Lớp không hợp lệ của bộ lọc category: xác nhận id lạ không làm vỡ trang và không âm thầm bỏ qua bộ lọc.,Đã đăng nhập vai Reader.,02. Danh mục & Tìm kiếm sách,Low,Negative,DT02-55,"1. Mở /books/?category=99999
+2. Quan sát kết quả",category=99999,HTTP 200 với danh sách rỗng kèm thông báo rõ ràng; không HTTP 500.
+TC-71,[TC-71] Mở trang chi tiết đầu sách với id không tồn tại,YC-09 • Kiểm chứng get_object_or_404 trả đúng 404 thay vì 500 — ranh giới xử lý tham số URL do người dùng kiểm soát.,Đã đăng nhập vai Reader.,02. Danh mục & Tìm kiếm sách,Medium,Negative,DT02-56,"1. Mở /books/99999/
+2. Quan sát mã HTTP",book_id=99999,HTTP 404 kèm trang báo lỗi của hệ thống; không traceback.
+TC-72,[TC-72] Mỗi độc giả tối đa một đánh giá cho một đầu sách,"YC-10 • Kiểm chứng luật 1 đánh giá/độc giả/đầu sách: lần gửi thứ hai phải CẬP NHẬT bản ghi cũ, không tạo thêm, nếu không điểm trung bình sẽ bị thổi lệch.",Đã đăng nhập vai Reader và đã gửi 1 đánh giá 5 sao cho sách X.,02. Danh mục & Tìm kiếm sách,Medium,Business Rule,DT02-57,"1. Mở lại /books/<id>/
+2. Gửi đánh giá mới 2 sao cho cùng sách X
+3. Đếm số bản ghi đánh giá của tài khoản này",rating=5 rồi rating=2,Chỉ còn đúng 1 bản ghi đánh giá với điểm 2; average_rating của sách được tính lại theo giá trị mới.
+TC-73,[TC-73] Chặn xóa đánh giá của độc giả khác,YC-10 • Kiểm chứng phân quyền ở mức đối tượng (IDOR) trên endpoint xóa đánh giá: lọc phải gắn user=request.user.,Hai tài khoản Reader R1 và R2; R2 đã có một đánh giá id=K.,02. Danh mục & Tìm kiếm sách,High,Security,DT02-57,"1. Đăng nhập R1
+2. Gửi POST tới /books/review/K/delete/ kèm CSRF token hợp lệ
+3. Kiểm tra đánh giá của R2",review_id = id đánh giá của R2,HTTP 404; đánh giá của R2 vẫn còn nguyên trong CSDL.
+TC-74,[TC-74] Khách chưa đăng nhập không gửi được đánh giá,YC-10 • Kiểm chứng hàng rào @login_required trên endpoint ghi dữ liệu công khai nhất của hệ thống.,Trình duyệt chưa đăng nhập (xóa cookie phiên).,02. Danh mục & Tìm kiếm sách,Medium,Security,DT02-57,"1. Lấy CSRF token hợp lệ từ một trang công khai
+2. Gửi POST tới /books/<id>/review/ kèm token đó nhưng KHÔNG có cookie phiên
+3. Quan sát phản hồi","rating=5, comment=test",Chuyển hướng HTTP 302 về /login/; không tạo bản ghi đánh giá nào.
+TC-75,[TC-75] Xem danh sách thông báo và bộ đếm chưa đọc,YC-34 • Kiểm chứng bộ đếm chưa đọc đúng bằng số Notification is_read = False của chính người đăng nhập — cơ sở của mọi thao tác đánh dấu sau đó.,"Đã đăng nhập vai Reader; tài khoản có 3 thông báo, 2 chưa đọc.",06. Quản trị Thủ thư & Phi chức năng,Medium,Functional,,"1. Mở /notifications/
+2. Đối chiếu bộ đếm với dữ liệu seed","3 thông báo, 2 chưa đọc",Hiển thị 3 thông báo mới nhất; bộ đếm chưa đọc = 2.
+TC-76,[TC-76] Chuyển trạng thái: đánh dấu một thông báo đã đọc,YC-34 • Kiểm chứng chuyển trạng thái is_read False -> True chỉ tác động đúng một bản ghi và bộ đếm giảm đúng 1.,"Như TC-75, đang ở /notifications/ với 2 thông báo chưa đọc.",06. Quản trị Thủ thư & Phi chức năng,Medium,State Transition,,"1. Gửi POST /notifications/<id>/read/
+2. Kiểm tra bộ đếm chưa đọc.",notification_id của 1 thông báo chưa đọc,Thông báo đó chuyển sang đã đọc; bộ đếm chưa đọc còn 1; các thông báo khác không đổi.
+TC-77,[TC-77] Đánh dấu tất cả thông báo là đã đọc,"YC-34 • Kiểm chứng thao tác hàng loạt chỉ áp dụng trong phạm vi người đăng nhập, không chạm dữ liệu tài khoản khác.",Hai tài khoản Reader đều có thông báo chưa đọc.,06. Quản trị Thủ thư & Phi chức năng,Low,Functional,,"1. R1 gửi POST /notifications/read-all/
+2. Đối chiếu bộ đếm R1 và R2.",—,Bộ đếm của R1 về 0; bộ đếm chưa đọc của R2 giữ nguyên.
+TC-78,[TC-78] Chặn đánh dấu đã đọc thông báo của người khác,YC-34 • Kiểm chứng phạm vi dữ liệu theo người dùng trên endpoint đánh dấu đã đọc (IDOR).,Thông báo id=K thuộc tài khoản R2.,06. Quản trị Thủ thư & Phi chức năng,Medium,Security,,"1. Đăng nhập R1
+2. Gửi POST /notifications/K/read/ với K của R2
+3. Kiểm tra HTTP 404 và trạng thái K.",notification_id = K của R2,HTTP 404; thông báo K vẫn ở trạng thái chưa đọc.
+TC-79,[TC-79] Thủ thư tải lên rồi xóa tài nguyên số của một đầu sách,"YC-35 • Kiểm chứng trọn vòng đời tài nguyên số: tệp tải lên tạo đúng bản ghi gắn với đầu sách ở mức truy cập mặc định 'Member', và thao tác xóa gỡ đúng bản ghi đó mà không chạm tới đầu sách.",Đã đăng nhập vai Librarian; tồn tại đầu sách X.,02. Danh mục & Tìm kiếm sách,Medium,Functional,,"1. Mở /books/<id>/digital/upload/
+2. Chọn tệp PDF hợp lệ và gửi
+3. Mở /books/<id>/digital/ đối chiếu danh sách
+4. Gửi POST xóa bản ghi vừa tạo tại /books/digital/<rid>/delete/
+5. Mở lại danh sách tài nguyên của đầu sách",tệp mau.pdf (< 2 MB),"Bước 3: bản ghi hiện trong danh sách của đúng đầu sách với access_level = Member. Bước 5: bản ghi biến mất khỏi danh sách, đầu sách và các bản sao vẫn còn nguyên."
+TC-80,[TC-80] Độc giả bị chặn mở trang tải lên tài nguyên số,"YC-35 • Kiểm chứng @role_required('Admin','Librarian') phủ cả nhóm endpoint tài nguyên số, không chỉ nhóm quản lý sách.",Đã đăng nhập vai Reader.,02. Danh mục & Tìm kiếm sách,High,Security,,"1. Mở /books/<id>/digital/upload/
+2. Quan sát mã HTTP",URL truy cập trực tiếp,HTTP 403 Permission Denied; không hiển thị biểu mẫu tải lên.
+TC-81,[TC-81] Tải xuống tài nguyên số tăng bộ đếm lượt tải đúng 1,YC-36 • Kiểm chứng download_count tăng chính xác một đơn vị mỗi lượt tải thành công — số liệu này dùng cho báo cáo sử dụng tài nguyên.,"Đã đăng nhập; tồn tại tài nguyên số có tệp đính kèm, download_count = 0.",02. Danh mục & Tìm kiếm sách,Medium,Functional,,"1. Ghi lại download_count hiện tại
+2. Gọi /books/digital/<id>/download/
+3. Đọc lại download_count",resource_id hợp lệ,Trình duyệt nhận tệp đính kèm; download_count tăng từ 0 lên 1.
+TC-82,[TC-82] Tải xuống bản ghi tài nguyên số không có tệp đính kèm,YC-36 • Lớp không hợp lệ của dữ liệu tài nguyên (file rỗng): kiểm chứng hệ thống trả 404 có kiểm soát thay vì lỗi mở tệp.,Tồn tại bản ghi DigitalResource với trường file rỗng.,02. Danh mục & Tìm kiếm sách,Medium,Negative,,"1. Gọi /books/digital/<id>/download/
+2. Quan sát mã HTTP",resource_id của bản ghi không có tệp,HTTP 404 'This resource has no file attached.'; download_count không tăng.

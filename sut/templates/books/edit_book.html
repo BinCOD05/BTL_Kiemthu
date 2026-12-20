@@ -16,6 +16,10 @@
                         <h3 class="mb-4">Edit Book</h3>
                         <form method="POST" enctype="multipart/form-data">
                             {% csrf_token %}
+                            {{ form.errors }}
+                            <label for="copies">Total copies</label>
+                            <input id="copies" type="number" name="total_copies" class="form-control"
+                                   min="{{ book.copies.count }}" max="10000" value="{{ book.total_copies }}" required>
 
                             <div class="mb-3">
                                 <label class="form-label">Title *</label>

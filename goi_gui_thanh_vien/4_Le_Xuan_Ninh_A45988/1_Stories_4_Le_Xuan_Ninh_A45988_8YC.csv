@@ -1,0 +1,25 @@
+﻿Issue Type,Summary,Description,Priority,Labels
+Story,[YC-20] Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.,"Gia hạn phiếu mượn đang Active hợp lệ: cộng thêm 7 ngày (MAX_RENEW_DAYS = 7) vào ngày hết hạn hiện tại.
+Gửi thông báo xác nhận ngày hẹn trả mới cho độc giả.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-20
+Story,[YC-21] Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.,"Giới hạn số lần gia hạn tối đa không vượt quá MAX_RENEWS = 2 lần cho mỗi phiếu mượn.
+Gia hạn lần 1 và lần 2 hợp lệ; từ chối từ lần gia hạn thứ 3 trở đi.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-21
+Story,[YC-22] Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.,"Từ chối gia hạn khi đầu sách đó đang có độc giả khác Đặt trước ở trạng thái Pending.
+Ưu tiên luân chuyển sách cho người đang chờ trong danh sách Reservation.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-22
+Story,[YC-23] Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh toán.,"Từ chối gia hạn đối với phiếu mượn đã Quá hạn (Overdue hoặc due_date < today) hoặc đang có nợ phạt chưa thanh toán.
+Bắt buộc trả sách và xử lý tiền phạt quá hạn, không cho gia hạn để xóa trạng thái quá hạn.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-23
+Story,"[YC-24] Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.","Đặt trước đầu sách khi tất cả bản sao đã được mượn hết (available_copies = 0), thời hạn giữ chỗ 7 ngày.
+Chặn đặt trước khi sách còn bản sao Available, chặn đặt trùng Pending, và chặn người đang mượn cuốn sách đó tự đặt trước lại.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-24
+Story,[YC-25] Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được trả về.,"Độc giả hủy yêu cầu đặt trước đang Pending trên Dashboard và hệ thống gửi thông báo khi sách đặt trước được trả về.
+Trạng thái Reservation chuyển từ Pending sang Cancelled.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",Medium,DT02 YC-25
+Story,"[YC-41] Vòng đời yêu cầu đặt trước: Pending chuyển sang Expired khi quá expiry_date (7 ngày), thực hiện bằng lệnh quản trị expire_reservations.","Vòng đời yêu cầu đặt trước: Pending chuyển sang Expired khi quá expiry_date (7 ngày), thực hiện bằng lệnh quản trị expire_reservations.
+Lệnh phải chạy định kỳ; nếu không chạy, yêu cầu Pending quá hạn vẫn tiếp tục chặn chức năng gia hạn.
+05. Gia hạn & Đặt trước • Lê Xuân Ninh (A45988)",High,DT02 YC-41
+Story,"[YC-42] Vòng đời phiếu mượn: phiếu Active quá ngày hẹn trả phải được phản ánh là quá hạn trong dữ liệu, không chỉ khi hiển thị.","Vòng đời phiếu mượn: phiếu Active quá ngày hẹn trả phải được phản ánh là quá hạn trong dữ liệu, không chỉ khi hiển thị.
+Khi đối chiếu mã nguồn, nhóm không tìm thấy chỗ nào gán Loan.status = 'Overdue'; các màn hình đang bù bằng điều kiện due_date < today.
+03. Mượn sách & Hạn mức • Lê Xuân Ninh (A45988)",High,DT02 YC-42
